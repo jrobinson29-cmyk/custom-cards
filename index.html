@@ -108,8 +108,13 @@ body.lite h1{filter:none}body.lite .board{background:#17204a}
 .card.sp-rainbow .head,.card.sp-hyper .head,.card.sp-hyper small,.card.sp-hyper .abil,.card.sp-hyper .atk,.card.sp-hyper .foot,.card.sp-mega .head,.card.sp-mega small,.card.sp-mega .abil,.card.sp-mega .atk,.card.sp-mega .foot,.card.sp-ace .head,.card.sp-ace small,.card.sp-ace .abil,.card.sp-ace .atk,.card.sp-ace .foot{background:#ffffffd9;border-radius:5px;color:#111}
 .mini.sp-hyper b,.mini.sp-mega b,.mini.sp-ace b{background:#ffffffd9;border-radius:3px;color:#111}
 body.lite [class*=sp-]:before{opacity:.35}
+@keyframes boom{0%,15%,35%,55%{transform:rotate(-12deg)}25%,45%,65%{transform:rotate(12deg) scale(1.15)}100%{transform:scale(4);opacity:0}}
 </style></head><body><div id="app"></div><button id="lag" onclick="setLite(!lite)"></button><div id="sim"></div><div id="alt"></div><div id="pull"></div><div id="coins" onclick="closeCoins()"><div id="coinbox"></div><button>Tap to continue</button></div><div id="zoom" onclick="this.style.display='none'"></div>
 <script>
+/* ===== PASTE YOUR FREE SUPABASE KEYS HERE (setup steps: supabase-setup.sql) ===== */
+const SUPABASE_URL='https://wubiconyjeowffhefcuv.supabase.co';   // like https://abcd1234.supabase.co
+const SUPABASE_KEY='sb_publishable_h-BM_RzwJik4ewYQl18rIA_d3WkLpc_'; // publishable (or anon) key. NEVER the secret key
+/* ================================================================================ */
 /* gaingames: shared account system (from your gaingames files) */
 (function (global) {
   'use strict';
@@ -960,29 +965,41 @@ function addGift(text){try{const g=clean(JSON.parse(text));
   if(!g.cardosGift||!g.cards.length||!g.cards.every(c=>/^\w+$/.test(c.id)&&(c.k=='a'?T[c.type]&&Array.isArray(c.atk):c.k=='s'&&KIND[c.sk]))||!g.cards.some(c=>!c.apex))throw 0;
   g.left=Math.max(1,Math.min(100,g.left|0));g.covers=g.covers||[];const box=readBox('inbox',[]);if(box.some(x=>x.id==g.id))return alert('You already added that gift.');
   if(writeBox('inbox',[...box,g])){render();return true}}catch(e){alert('That is not a Cardos gift.')}}
-/* online gifts: parked on the free ntfy.sh relay, picked up with a 6 character code */
-const RELAY='https://ntfy.sh/',PID=c=>'cardosgift-'+c;
-/* try one upload; if refused, send it as small text messages instead */
-async function relaySend(topic,body){let why;
- try{const r=await fetch(RELAY+topic+'?filename=gift.txt',{method:'PUT',body});if(r.ok)return;why=r.status}catch(e){why=e}
- const u=new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));
- const t=btoa(b),n=Math.ceil(t.length/3800);if(n>40)throw new Error('gift pictures are too big, use Save gift file');
- for(let i=0;i<n;i++){const r=await fetch(RELAY+topic,{method:'POST',body:i+'|'+n+'|'+t.slice(i*3800,(i+1)*3800)});if(!r.ok)throw r.status}}
-async function relayJoin(list){const got=[];let n=0;for(const x of list){const p=(x.message||'').split('|');if(p.length===3){n=+p[1];got[+p[0]]=p[2]}}
- if(!n||got.filter(Boolean).length!==n)return null;const u=Uint8Array.from(atob(got.join('')),c=>c.charCodeAt(0));return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-async function onlineGift(id){const g=makeGift(id);if(!g)return;const body=JSON.stringify(g);
-  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(n=>abc[n%32]).join('');
- try{await relaySend(PID(code),body)}catch(e){return alert('Could not send. Reason: '+(e.message||'error '+e)+(e.message&&/fetch|load|network/i.test(e.message)?'. The connection to ntfy.sh is blocked: open the downloaded file in Chrome or Safari, or try other wifi.':''))}
- const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center';
- d.innerHTML='<p>Gift sent! Your friend types this code:</p><b style="font-size:44px;letter-spacing:6px">'+code+'</b><p>Works for about 3 hours. You can close this.</p><button>Close</button>';
- d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
-async function getOnlineGift(){const code=$('oc').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code))return alert('Type the 6 character code.');
- try{const r=await fetch(RELAY+PID(code)+'/json?poll=1');if(!r.ok)throw r.status;
-  const m=(await r.text()).trim().split('\n').filter(Boolean).map(x=>JSON.parse(x));const all=m,a=all.find(x=>x.attachment);
-  if(!a){const t=await relayJoin(all);if(!t)return alert('No gift under that code. Check it, or it expired.');if(addGift(t))alert('🎁 Gift received!');return}
-  if(!a.attachment.url.startsWith(RELAY))throw 'bad link';
-  const f=await fetch(a.attachment.url);if(!f.ok)throw f.status;if(addGift(await f.text()))alert('🎁 Gift received!')}
- catch(e){alert('Could not get it ('+(e.message||'error '+e)+').')}}
+/* online gifts: Supabase database + storage */
+const sb=(path,opt={})=>fetch(SUPABASE_URL.replace(/\/+$/,'')+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,...opt.headers}}).then(async r=>{if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,150));return r});
+const ready=()=>SUPABASE_URL.startsWith('https://')&&!SUPABASE_KEY.startsWith('PASTE')||(alert('Online gifts are not set up yet. Paste your Supabase URL and key at the top of the script.'),false);
+/* resize to max px wide as WebP (JPEG if the browser cannot); GIFs stay animated */
+function shrinkPic(src,max=600){return new Promise((ok,no)=>{if(src.startsWith('data:image/gif'))return ok(src);const i=new Image();i.onload=()=>{const k=Math.min(1,max/i.width),v=document.createElement('canvas');v.width=Math.max(1,Math.round(i.width*k));v.height=Math.max(1,Math.round(i.height*k));v.getContext('2d').drawImage(i,0,0,v.width,v.height);let o=v.toDataURL('image/webp',.75);if(!o.startsWith('data:image/webp'))o=v.toDataURL('image/jpeg',.75);ok(k===1&&o.length>src.length?src:o)};i.onerror=()=>no(new Error('One picture is broken'));i.src=src})}
+function busy(text){let d=$('busy');if(!text)return d?.remove();if(!d){d=document.createElement('div');d.id='busy';d.style.cssText='position:fixed;inset:0;z-index:100;background:#000e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center';document.body.appendChild(d)}d.textContent=text}
+async function each(list,fn){let n=0;await Promise.all([...Array(5)].map(async()=>{while(n<list.length){const i=n++;await fn(list[i],i)}}))}
+let sending=false;
+async function onlineGift(id){if(sending||!ready())return;const g=makeGift(id);if(!g)return;sending=true;
+ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>abc[n%32]).join('');
+ try{const pics=new Set();JSON.stringify(g,(k,v)=>{if(typeof v=='string'&&v.startsWith('data:image'))pics.add(v);return v});
+  const map=new Map();let done=0;busy('Packing your gift…');
+  await each([...pics],async(src,i)=>{const blob=await(await fetch(await shrinkPic(src))).blob(),path=code+'/'+i;
+   await sb('/storage/v1/object/gift-pics/'+path,{method:'POST',headers:{'Content-Type':blob.type},body:blob});map.set(src,'sb:'+path);busy(`Uploading pictures ${++done}/${pics.size}`)});
+  await sb('/rest/v1/gifts',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({code,data:g},(k,v)=>map.get(v)||v)});
+  showCode(code)}catch(e){alert('Could not send: '+e.message)}finally{busy();sending=false}}
+function showCode(code){const link=location.protocol.startsWith('http')?location.origin+location.pathname+'?gift='+code:'';busy('.');const d=$('busy');
+ d.innerHTML=`<p>🎁 Gift ready! Code:</p><b style="font-size:38px;letter-spacing:4px">${code}</b>${link?'<button>📋 Copy gift link</button>':''}<button>Close</button>`;
+ const b=d.querySelectorAll('button');b[b.length-1].onclick=()=>busy();if(link)b[0].onclick=()=>navigator.clipboard.writeText(link).then(()=>b[0].textContent='Copied!',()=>prompt('Copy this link',link))}
+async function getOnlineGift(given){if(!ready())return;const code=(given||$('oc').value).trim().toUpperCase();if(!/^[A-Z2-9]{8}$/.test(code))return alert('Type the 8 character code.');
+ try{busy('Finding your gift…');const g=await(await sb('/rest/v1/rpc/get_gift',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:code})})).json();
+  if(!g){busy();return alert('No gift with that code.')}
+  if(readBox('inbox',[]).some(x=>x.id==g.id)){busy();return alert('You already added that gift.')}
+  const paths=new Set(),map=new Map();JSON.stringify(g,(k,v)=>{if(typeof v=='string'&&/^sb:[A-Z2-9]{8}\/\d+$/.test(v))paths.add(v);return v});let done=0;
+  await each([...paths],async p=>{const blob=await(await sb('/storage/v1/object/public/gift-pics/'+p.slice(3))).blob();map.set(p,await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)}));busy(`Downloading pictures ${++done}/${paths.size}`)});
+  if(!addGift(JSON.stringify(g,(k,v)=>map.get(v)||v)))return busy();
+  const got=readBox('inbox',[]).find(x=>x.id==g.id);for(const c of got.cards)if(!c.special&&!custom.some(o=>o.id==c.id))custom.push(c);save();
+  busy('🎁');$('busy').innerHTML='<div style="font-size:120px;animation:boom 1.6s forwards">🎁</div>';
+  setTimeout(()=>{busy();openGift(g.id)},1600)}
+ catch(e){busy();alert('Could not get the gift: '+e.message)}}
+/* bulk: every photo becomes a card, all bundled in a new set */
+async function photoPack(el){const files=[...el.files];el.value='';if(!files.length)return;const t=base.find(c=>c.k=='a'&&!c.apex&&c.stage==1)||base.find(c=>c.k=='a'&&!c.apex),ids=[],stamp=Date.now();
+ for(const[i,f]of files.entries()){busy(`Making cards ${i+1}/${files.length}`);const url=URL.createObjectURL(f);
+  try{const pic=await shrinkPic(url,360),c={...JSON.parse(JSON.stringify(t)),id:'c'+stamp+'_'+i,n:f.name.replace(/\.\w+$/,'').replace(/[<>"'`\\]/g,'').slice(0,20)||'Photo',pic,solo:true,up:''};custom.push(c);ids.push(c.id)}catch(e){}URL.revokeObjectURL(url)}
+ if(ids.length){packs.push({id:'p'+stamp,name:'Photo gift',cards:ids,covers:[]});savePacks();save()}busy();render();alert(ids.length+' cards made in the set "Photo gift". Open Packs and tap 📡 Send with code.')}
 function openGift(gid){
  const box=readBox('inbox',[]),g=box.find(x=>x.id==gid);if(!g||g.left<1)return;
  const got=rollPack(g.cards),binder=readBox('cardosB',{});
@@ -992,7 +1009,7 @@ function openGift(gid){
 }
 function giftsHtml(){
  const box=readBox('inbox',[]),binder=Object.entries(readBox('cardosB',{}));
- return `<h2>Gifts for you</h2><div class="row">${box.map(g=>`<div>${wrap(g,id=>g.cards.find(c=>c.id==id))}<small style="display:block">From ${esc(g.from)}: ${g.left} left</small><button class="go" onclick="openGift('${g.id}')">Open one</button></div>`).join('')||'No gifts yet.'}</div><p>🎁 Got a gift code? <input id="oc" maxlength="6" style="width:110px;text-transform:uppercase"> <button class="go" onclick="getOnlineGift()">Get gift</button></p><p>Open a gift file from a friend: <input type="file" accept=".json" onchange="loadGiftFile(this)"></p>
+ return `<h2>Gifts for you</h2><div class="row">${box.map(g=>`<div>${wrap(g,id=>g.cards.find(c=>c.id==id))}<small style="display:block">From ${esc(g.from)}: ${g.left} left</small><button class="go" onclick="openGift('${g.id}')">Open one</button></div>`).join('')||'No gifts yet.'}</div><p>🎁 Got a gift code? <input id="oc" maxlength="8" style="width:110px;text-transform:uppercase"> <button class="go" onclick="getOnlineGift()">Get gift</button></p><p>📸 Gift lots of photos: <input type="file" accept="image/*" multiple onchange="photoPack(this)"></p><p>Open a gift file from a friend: <input type="file" accept=".json" onchange="loadGiftFile(this)"></p>
  <h3>Cards you’ve pulled from gifts</h3><div class="row">${binder.map(([id,e])=>{const c=e.c||find(id);return c?`<div>${mini(c,'',' ')}<br><small>×${e.n}${c.special?' '+SPEC[c.special]:''}</small></div>`:''}).join('')||'None yet.'}</div>`;
 }
 function sendHtml(p){
@@ -1163,4 +1180,7 @@ function retreat(){const s=G.me;if(G.retreated||s.act.st=='sleep'||s.act.st=='pa
 custom.forEach(c=>{if(!c.pic?.startsWith('data:image/gif'))return;const i=new Image();i.onload=()=>{const v=document.createElement('canvas');v.width=240;v.height=140;const k=Math.max(240/i.width,140/i.height),x=v.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,140);x.drawImage(i,(240-i.width*k)/2,(140-i.height*k)/2,i.width*k,i.height*k);c.pic=v.toDataURL('image/jpeg',.7);save()};i.src=c.pic});
 setLite(lite);
 render();
-</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><button id="xacc" style="position:fixed;left:8px;bottom:8px;z-index:50;display:none" onclick="saveAccountCode()">🔑 Get account code</button><script>if(gaingames.getCurrentUser())document.getElementById("xacc").style.display=document.getElementById("xfile").style.display="block"</script></body></html>
+</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><button id="xacc" style="position:fixed;left:8px;bottom:8px;z-index:50;display:none" onclick="saveAccountCode()">🔑 Get account code</button><script>if(gaingames.getCurrentUser())document.getElementById("xacc").style.display=document.getElementById("xfile").style.display="block"
+/* open ?gift=CODE links (after sign in) */
+{const c=new URLSearchParams(location.search).get('gift');if(c&&ME){history.replaceState(null,'',location.pathname);getOnlineGift(c)}}
+</script></body></html>
