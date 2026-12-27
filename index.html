@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;800&display=swap');
+*{box-sizing:border-box}body{margin:0;padding:12px;background:#2b1b45;color:#fff6dd;font:500 14px Nunito,sans-serif}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:8px 0;color:#ffd34e}
+button,select,input{font:800 13px Nunito,sans-serif;padding:6px 9px;border-radius:6px;border:2px solid #1a0f2e;background:#fff6dd;color:#1a0f2e;margin:2px}
+button{cursor:pointer}button.on{background:#ffd34e}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.card{width:210px;border:7px solid #e9c46a;border-radius:14px;background:linear-gradient(160deg,var(--c),#fff6dd 55%);color:#1a0f2e;padding:6px;font-size:12px;cursor:pointer}
+.head{display:flex;gap:4px;justify-content:space-between;align-items:center}.head b:first-child{margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.art{width:100%;aspect-ratio:12/7;object-fit:cover;border:2px solid #e9c46a;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:30px}
+.abil{background:#fff9;border-radius:6px;padding:4px;margin:4px 0}.atk{display:flex;gap:6px;justify-content:space-between;border-bottom:1px solid #0003;padding:5px 0;font-size:14px}.foot{padding-top:4px}
+.orb{object-fit:cover;display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--c);border:1px solid #0007;font-size:9px;align-items:center;justify-content:center}
+.mini{position:relative;flex:none;width:clamp(62px,18vw,96px);min-height:112px;border:3px solid #e9c46a;border-radius:8px;background:linear-gradient(160deg,var(--c),#fff6dd 70%);color:#1a0f2e;font-size:10px;padding:3px;cursor:pointer;box-shadow:0 3px 6px #0007;text-align:center}
+.mini.big{width:128px;min-height:165px;font-size:12px}.mini.empty{background:none;border:2px dashed #fff4;color:#fff6;display:flex;align-items:center;justify-content:center;box-shadow:none}
+.mini u{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#1a0f2e;color:#fff;text-decoration:none}
+.hp{height:6px;background:#0005;border-radius:3px;margin:3px 0}.hp i{display:block;height:100%;background:#2fbf5b;border-radius:3px}
+.status{background:#c62828;color:#fff;border-radius:4px}.dim{opacity:.35}.sel{outline:4px solid #fff;transform:translateY(-6px)}.target{outline:4px solid #ffd34e;box-shadow:0 0 18px #ffd34e}
+.board{max-width:720px;margin:auto;padding:8px;border-radius:18px;border:5px solid #5a3b1c;background:radial-gradient(ellipse at center,#1f7a63,#0f3f3a)}
+.top,.mid,.line,.controls,.centre{display:flex;gap:6px;justify-content:center;align-items:center;margin:5px 0;flex-wrap:wrap}.line{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:6px}
+.mid{gap:22px}.centre{border-block:2px solid #fff3;padding:6px;justify-content:space-between}.stadium{border:2px dashed #e9c46a;border-radius:8px;padding:6px;text-align:center;min-width:100px}
+.banner{font:400 15px Bungee,sans-serif;color:#ffd34e;text-align:center}.news{font-size:11px;opacity:.8}
+.back{width:44px;height:62px;border-radius:6px;border:3px solid #fff6dd;background:repeating-linear-gradient(45deg,#5b2a86,#5b2a86 6px,#3d1b5e 6px,#3d1b5e 12px);display:flex;align-items:center;justify-content:center;font:400 16px Bungee,sans-serif}
+.back.sm{width:20px;height:28px;margin-left:-8px;border-width:2px}.fan{display:flex;padding-left:8px;flex-wrap:wrap}.pile{text-align:center;font-size:11px}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:10px 6px}
+button.go{background:#ff6b45;color:#fff}button.ability{background:#b388ff}button.end{background:#ffd34e}button:disabled{opacity:.4}
+.maker{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;justify-content:center}.panel{flex:1;min-width:280px;max-width:430px;background:#3b2760;border-radius:14px;padding:12px}
+label{display:flex;justify-content:space-between;align-items:center}fieldset{border:1px solid #7b62a8;border-radius:8px;margin:8px 0}textarea{width:100%;border-radius:6px}#pv{position:sticky;top:8px}@media(max-width:560px){#pv{order:-1;position:static}}
+.up-radiant{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 6px #fff6a0}to{box-shadow:0 0 22px 6px #ffe95c}}
+.card.up-shiny,.mini.up-shiny{background:linear-gradient(115deg,#ff8a8a,#ffd36e,#fff9a0,#9dffb0,#8fd8ff,#c6a0ff,#ff9ee0,#ff8a8a);background-size:300% 300%;animation:rainbow 4s linear infinite}@keyframes rainbow{to{background-position:300% 0}}
+.up-shiny:after{content:'✨';position:absolute;top:40%;right:4px}.card{position:relative}
+.card.up-crystal,.mini.up-crystal{border-color:#d9f6ff;background:linear-gradient(35deg,transparent 40%,#ffffffb0 41% 46%,transparent 47%),linear-gradient(145deg,transparent 55%,#7fd4ff80 56% 70%,transparent 71%),repeating-linear-gradient(60deg,#ffffff55 0 9px,#9ee3ff55 9px 20px,#ffffff10 20px 31px),var(--c)}
+.card.up-dual,.mini.up-dual{background:linear-gradient(135deg,var(--c) 0 25%,var(--c2) 75%);border-color:transparent;background-origin:border-box}.up-dual .foot,.up-dual .atk,.up-dual .head{background:#fff9;border-radius:4px}
+#zoom{display:none;position:fixed;inset:0;background:#000b;z-index:9;align-items:center;justify-content:center}
+#sim{display:none;position:fixed;inset:0;overflow:auto;background:#2b1b45;padding:8px;z-index:5}.flip{display:flex;flex-direction:column-reverse}.coin label{display:inline;margin:0 4px}.wiz{max-width:640px;margin:auto;font-size:15px}.wiz button{font-size:14px;padding:9px 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.steps{background:#1a0f2e;border:2px solid #ffd34e;border-radius:10px;padding:10px}.wide{width:100%}.num{display:inline-block;min-width:44px;text-align:center;font-size:22px}
+#coins{display:none;position:fixed;inset:0;background:#000c;z-index:8;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}.coinface{display:inline-flex;width:60px;height:60px;margin:5px;border-radius:50%;align-items:center;justify-content:center;font:400 26px Bungee,sans-serif;color:#1a0f2e;background:#ffd34e;border:4px solid #b8860b;animation:spin .7s}.coinface.tails{background:#cfd4dc;border-color:#777}@keyframes spin{from{transform:rotateY(1080deg)}}
+.dock{position:sticky;bottom:-8px;background:#1a0f2e;padding:8px;max-height:36vh;overflow:auto;z-index:2}
+
+body{min-height:100vh;background:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 110px,#9fdcff,transparent),radial-gradient(2px 2px at 160px 60px,#ffffff90,transparent),radial-gradient(ellipse at 20% 0,#4a1d8f99,transparent 60%),radial-gradient(ellipse at 90% 100%,#0b6e8f88,transparent 60%),#0d0820;background-size:190px 190px,170px 170px,230px 230px,100% 100%,100% 100%,auto;background-attachment:fixed}
+h1{font-size:46px;letter-spacing:4px;background:linear-gradient(90deg,#ffd34e,#ff6ac1,#6ae3ff,#ffd34e);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 6s linear infinite;filter:drop-shadow(0 3px 0 #0008)}
+h2,h3{text-shadow:0 0 12px #ffb30066}
+button,select,input{border:1px solid #ffffff55;border-radius:10px}
+button{background:linear-gradient(#fffdf4,#e8dcff);box-shadow:0 3px 0 #4a2f85,0 4px 10px #0007;transition:transform .12s,filter .12s}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button.on,button.end{background:linear-gradient(#ffe885,#ffab1f);box-shadow:0 3px 0 #a15c00,0 0 14px #ffb30099}
+button.go{background:linear-gradient(#ff8a5c,#e0245e);box-shadow:0 3px 0 #7a0d34,0 0 14px #ff3d7a99;font-size:15px}
+button.ability{background:linear-gradient(#d3b0ff,#7c4dff);color:#fff;box-shadow:0 3px 0 #3a1d8a,0 0 14px #9d6bff99}
+.panel,.steps{background:#ffffff12;border:1px solid #ffffff33;backdrop-filter:blur(8px);box-shadow:0 8px 30px #0008}
+fieldset{border-color:#ffffff33}legend{color:#ffd34e;font-weight:800}
+.card{box-shadow:0 8px 20px #0009;transition:transform .18s}.card:hover{transform:translateY(-6px) rotate(-1deg) scale(1.02);z-index:2}
+.card .art,.mini .art{border-radius:6px;box-shadow:inset 0 0 18px #0006}
+.mini{transition:transform .15s}.mini:hover{transform:translateY(-6px) scale(1.06);z-index:3}.mini.empty:hover{transform:none}
+.board{border:4px solid #7de3ff;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 32px),radial-gradient(ellipse at center,#24407e,#140c38 75%);box-shadow:0 0 30px #4fd8ff77,inset 0 0 60px #000a}
+.mid .mini.big{box-shadow:0 0 26px #ffd34eaa,0 10px 20px #000a}
+.centre{border-block:2px solid #7de3ff88;background:linear-gradient(90deg,transparent,#7de3ff22,transparent)}
+.banner{flex:1;text-shadow:0 0 10px #ffb300,0 2px 0 #000}
+.stadium{background:#0006;box-shadow:0 0 12px #e9c46a55}
+.hp{height:8px;box-shadow:inset 0 1px 3px #000}.hp i{transition:width .5s}
+.back{background:radial-gradient(circle,#ffd34e 0 18%,#c2410c 19% 24%,transparent 25%),linear-gradient(135deg,#6d28d9,#1e1b4b)}
+.hand{background:#0005;border-radius:14px}
+.pile .back{background:linear-gradient(135deg,#6d28d9,#1e1b4b);text-shadow:0 2px 4px #000}
+.coinface{box-shadow:0 0 30px currentColor,0 0 30px #ffd34e}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card.apex,.mini.apex{border-color:#ff2d55;box-shadow:0 0 16px #ff2d55aa}
+.wrap{width:170px;text-align:center;border-radius:10px;padding:14px 8px;margin:6px 0;border-block:10px dashed #ffd34e;background:linear-gradient(115deg,#7b2ff7,#f107a3 45%,#ffd34e 55%,#12c2e9);box-shadow:0 8px 24px #000a}.wrap b{display:block;font:400 16px Bungee,sans-serif;text-shadow:0 2px 3px #000;margin-top:8px;overflow-wrap:anywhere}
+.cover{display:grid;grid-template-columns:1fr 1fr;gap:3px;height:150px}.cover.n0,.cover.n1{grid-template-columns:1fr}.cover .art{width:100%;height:100%;min-height:0;aspect-ratio:auto}.cover.n2 .art{grid-row:span 2}.cover.n3 .art:first-child{grid-column:span 2}
+#pull{display:none;position:fixed;inset:0;z-index:10;background:#0b0620f2;flex-direction:column;align-items:center;overflow:auto;padding:14px}.pulls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.got{text-align:center}.got .card{animation-duration:4s}
+.cardback{width:160px;height:240px;border-radius:14px;border:7px solid #e9c46a;background:repeating-linear-gradient(45deg,#5b2a86,#5b2a86 12px,#3d1b5e 12px,#3d1b5e 24px);display:flex;align-items:center;justify-content:center;font:400 60px Bungee,sans-serif}.cardback.next{cursor:pointer;box-shadow:0 0 28px #ffd34e}
+.got.t3 .card{box-shadow:0 0 22px #6ae3ff}.got.t4 .card{box-shadow:0 0 30px 6px #c77dff}.got.t5 .card{box-shadow:0 0 40px 10px #ff2d55}
+.card.sp-full,.mini.sp-full{color:#fff;text-shadow:0 1px 3px #000;animation:none}.sp-full .gap{height:150px}.mini.sp-full .art{visibility:hidden}.sp-full .abil,.sp-full .atk,.sp-full .foot,.sp-full .head{background:#0007;border-radius:5px;padding:3px}.sp-full .tag{background:#0008}
+.card.sp-gold,.mini.sp-gold{filter:sepia(1) saturate(3.6) hue-rotate(-6deg) brightness(1.05);border-color:#ffd700}
+.card.sp-inverted,.mini.sp-inverted{filter:invert(1)}
+#alt{display:none;position:fixed;inset:0;z-index:7;background:#0b0620f5;flex-direction:column;align-items:center;overflow:auto;padding:14px;text-align:center}
+#lag{position:fixed;left:6px;bottom:6px;z-index:4;font-size:11px;opacity:.85}
+body.lite{background:#140c30}body.lite *,body.lite *:before,body.lite *:after{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}
+body.lite h1{filter:none}body.lite .board{background:#17204a}
+.card.sp-rainbow,.mini.sp-rainbow{background:linear-gradient(115deg,#ff5f5f,#ffb347,#fff275,#6dff8f,#5fd4ff,#a77bff,#ff70d4,#ff5f5f)!important;background-size:300% 300%!important;animation:rainbow 3s linear infinite;border-color:#fff}
+.sp-rainbow .art{background:#ffffff55}.sp-rainbow .abil,.sp-rainbow .atk,.sp-rainbow .foot{background:#ffffffaa;border-radius:5px}
+.card.sp-hyper,.mini.sp-hyper{isolation:isolate;background:#ddd!important;border-color:#000;color:#000;animation:none}
+.sp-hyper>*{filter:grayscale(1) contrast(1.25)}.sp-hyper .art{background:#777}
+.sp-hyper:after{content:''!important;position:absolute!important;inset:0!important;top:0!important;background:var(--c);mix-blend-mode:multiply;pointer-events:none;border-radius:inherit}
+.card.sp-mega,.mini.sp-mega{filter:grayscale(1) contrast(1.3);background:linear-gradient(120deg,#555,#fff 30%,#777 50%,#eee 70%,#444)!important;border-color:#ddd;animation:none}
+.card.sp-ace,.mini.sp-ace{background:linear-gradient(115deg,#ff4fa8,#fff 20%,#ff8fc8 40%,#fff 60%,#ff4fa8 80%,#ffd1e8)!important;background-size:300% 300%!important;animation:rainbow 3s linear infinite;border-color:#ff4fa8;box-shadow:0 0 18px #ff7ac0}
+.sp-ace .art{background:linear-gradient(135deg,#ff8fc8,#fff,#ff8fc8)}
+.got.t7 .card,.got.t8 .card,.got.t9 .card,.got.t10 .card{box-shadow:0 0 38px 10px #ff9ee0}
+/* unique special textures */
+.card.sp-rainbow,.mini.sp-rainbow,.card.sp-hyper,.mini.sp-hyper,.card.sp-mega,.mini.sp-mega,.card.sp-ace,.mini.sp-ace{position:relative}
+.sp-rainbow:before,.sp-hyper:before,.sp-mega:before,.sp-ace:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
+/* Rainbow: prism shards + stars */
+.card.sp-rainbow,.mini.sp-rainbow{background:repeating-conic-gradient(from 30deg,#fff6 0 30deg,#fff0 30deg 60deg,#0002 60deg 90deg) 0 0/70px 70px,linear-gradient(115deg,#ff3d6e,#ff9f1c,#fff04d,#3dff8b,#2ec5ff,#8a5cff,#ff4fd8,#ff3d6e) 0 0/300% 300%!important;animation:prism 3s linear infinite}
+@keyframes prism{to{background-position:0 0,300% 0}}
+.sp-rainbow:before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='white'><path d='M18 6l3 11 11 3-11 3-3 11-3-11-11-3 11-3zM60 46l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/></svg>");animation:drift 6s linear infinite;mix-blend-mode:overlay}
+@keyframes drift{to{background-position:80px 160px}}
+/* Hyper: claw slashes over honeycomb dots, tinted by type */
+.card.sp-hyper,.mini.sp-hyper{background:linear-gradient(112deg,#0000 22%,#000 23% 27%,#fff 28%,#0000 29% 40%,#000 41% 47%,#fff 48%,#0000 49% 60%,#000 61% 65%,#fff 66%,#0000 67%),radial-gradient(circle,#000 35%,#0000 38%) 0 0/12px 12px,radial-gradient(circle,#000 35%,#0000 38%) 6px 6px/12px 12px,linear-gradient(#fff,#999)!important;box-shadow:0 0 0 2px var(--c),0 0 22px var(--c)!important}
+.sp-hyper:before{background:linear-gradient(60deg,#0000 40%,#fff9 50%,#0000 60%) 0 0/300% 100%;mix-blend-mode:overlay;animation:sweep 2.5s linear infinite}
+@keyframes sweep{from{background-position:150% 0}to{background-position:-150% 0}}
+/* Mega: shockwave rings + cracked glass */
+.card.sp-mega,.mini.sp-mega{background:repeating-radial-gradient(circle at 50% 30%,#fff 0 5px,#111 6px 9px,#bbb 10px 16px,#000 17px 19px)!important;box-shadow:0 0 0 2px #000,0 0 0 4px #fff,0 0 24px #fff!important}
+.sp-mega:before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none' fill='none' stroke='white' stroke-width='.7'><path d='M0 20L30 38 42 30 55 52 100 40M30 38L22 75 0 90M55 52L48 88 70 104 66 140M48 88L22 75M70 104L100 96M42 30L50 0'/></svg>") 0 0/100% 100%;mix-blend-mode:difference}
+/* ACE SPEC: quilted pink diamonds, sparkles, gloss */
+.card.sp-ace,.mini.sp-ace{background:linear-gradient(115deg,#0000 35%,#fff 50%,#0000 65%) 0 0/300% 100%,repeating-linear-gradient(45deg,#fff 0 2px,#0000 2px 18px),repeating-linear-gradient(-45deg,#fff 0 2px,#0000 2px 18px),linear-gradient(160deg,#ff2f9a,#ffb3da 45%,#ff5cb0)!important;animation:gloss 2.5s linear infinite;border-color:#fff!important;box-shadow:0 0 0 3px #ff2f9a,0 0 22px #ff7ac0!important}
+@keyframes gloss{from{background-position:150% 0,0 0,0 0,0 0}to{background-position:-150% 0,0 0,0 0,0 0}}
+.sp-ace:before{background:radial-gradient(circle,#fff 0 1px,#fff6 2px,#0000 5px) 0 0/37px 43px,radial-gradient(circle,#fff 0 1px,#0000 3px) 19px 23px/29px 31px;animation:blink 1.4s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.25}to{opacity:1}}
+/* readable text plates */
+.card.sp-rainbow .head,.card.sp-hyper .head,.card.sp-hyper small,.card.sp-hyper .abil,.card.sp-hyper .atk,.card.sp-hyper .foot,.card.sp-mega .head,.card.sp-mega small,.card.sp-mega .abil,.card.sp-mega .atk,.card.sp-mega .foot,.card.sp-ace .head,.card.sp-ace small,.card.sp-ace .abil,.card.sp-ace .atk,.card.sp-ace .foot{background:#ffffffd9;border-radius:5px;color:#111}
+.mini.sp-hyper b,.mini.sp-mega b,.mini.sp-ace b{background:#ffffffd9;border-radius:3px;color:#111}
+body.lite [class*=sp-]:before{opacity:.35}
+</style></head><body><div id="app"></div><button id="lag" onclick="setLite(!lite)"></button><div id="sim"></div><div id="alt"></div><div id="pull"></div><div id="coins" onclick="closeCoins()"><div id="coinbox"></div><button>Tap to continue</button></div><div id="zoom" onclick="this.style.display='none'"></div>
+<script>
+/* gaingames: shared account system (from your gaingames files) */
+(function (global) {
+  'use strict';
+
+  var USERS_KEY = 'gaingames_users';
+  var SESSION_KEY = 'gaingames_session';
+  var DATA_PREFIX = 'gaingames_data_';
+  var PBKDF2_ITERATIONS = 100000;
+
+  // ---------- Web Crypto helpers ----------
+  function encode(str) { return new TextEncoder().encode(str); }
+
+  function toHex(buf) {
+    var bytes = new Uint8Array(buf);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+    return out;
+  }
+
+  async function hashPassword(password, salt) {
+    var keyMaterial = await crypto.subtle.importKey('raw', encode(password), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: encode(salt), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      keyMaterial, 256
+    );
+    return toHex(bits);
+  }
+
+  function genSalt() {
+    return toHex(crypto.getRandomValues(new Uint8Array(16)));
+  }
+
+  function genToken() {
+    return toHex(crypto.getRandomValues(new Uint8Array(32)));
+  }
+
+  // ---------- storage ----------
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function saveSession(session) { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }
+  function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+  // ---------- validation ----------
+  function validateUsername(username) {
+    username = String(username || '').trim();
+    if (username.length < 3) throw new Error('Username must be at least 3 characters');
+    if (username.length > 24) throw new Error('Username must be 24 characters or fewer');
+    if (!/^[a-zA-Z0-9_\- ]+$/.test(username)) throw new Error('Username can only contain letters, numbers, spaces, _ and -');
+    return username;
+  }
+
+  function publicUser(u) {
+    return { id: u.id, username: u.username, createdAt: u.createdAt };
+  }
+
+  // ---------- public API ----------
+  async function register(username, password) {
+    username = validateUsername(username);
+    if (String(password || '').length < 6) throw new Error('Password must be at least 6 characters');
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].username.toLowerCase() === username.toLowerCase()) throw new Error('That username is already taken');
+    }
+    var salt = genSalt();
+    var hash = await hashPassword(password, salt);
+    var id = users.length ? Math.max.apply(null, users.map(function (u) { return u.id; })) + 1 : 1;
+    var user = { id: id, username: username, salt: salt, passwordHash: hash, createdAt: new Date().toISOString() };
+    users.push(user);
+    saveUsers(users);
+    var token = genToken();
+    saveSession({ uid: id, token: token, createdAt: Date.now() });
+    return { user: publicUser(user), token: token };
+  }
+
+  async function login(username, password) {
+    username = String(username || '').trim();
+    var users = getUsers();
+    var user = null;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].username.toLowerCase() === username.toLowerCase()) { user = users[i]; break; }
+    }
+    if (!user) throw new Error('Wrong username or password');
+    var hash = await hashPassword(password, user.salt);
+    if (hash !== user.passwordHash) throw new Error('Wrong username or password');
+    var token = genToken();
+    saveSession({ uid: user.id, token: token, createdAt: Date.now() });
+    return { user: publicUser(user), token: token };
+  }
+
+  function signOut() { clearSession(); }
+
+  function getCurrentUser() {
+    var session = getSession();
+    if (!session) return null;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === session.uid) return publicUser(users[i]);
+    }
+    return null;
+  }
+
+  function isSignedIn() { return !!getCurrentUser(); }
+
+  function restoreSession() {
+    // Returns the current user if a session exists, else null.
+    // (Sessions persist in localStorage automatically; this is mainly a hook
+    // for games to call on load.)
+    return getCurrentUser();
+  }
+
+  // ---------- per-user per-game data ----------
+  // Each game namespaces its data with a unique gameId. Data is stored as one
+  // JSON blob per (user, game), so call setData with the full object.
+  function dataKey(gameId) {
+    var user = getCurrentUser();
+    if (!user) return null;
+    return DATA_PREFIX + user.id + '_' + gameId;
+  }
+
+  function getData(gameId, defaults) {
+    var key = dataKey(gameId);
+    if (!key) return defaults !== undefined ? defaults : null;
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || 'null');
+      return v === null ? (defaults !== undefined ? defaults : null) : v;
+    } catch (e) {
+      return defaults !== undefined ? defaults : null;
+    }
+  }
+
+  function setData(gameId, data) {
+    var key = dataKey(gameId);
+    if (!key) throw new Error('Not signed in');
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  function clearData(gameId) {
+    var key = dataKey(gameId);
+    if (key) localStorage.removeItem(key);
+  }
+
+  // ---------- user list (for leaderboards / admin views) ----------
+  function listUsers() {
+    return getUsers().map(publicUser);
+  }
+
+  function exportAccount() {
+    var me = getCurrentUser(); if (!me) return null;
+    var pre = DATA_PREFIX + me.id + '_', data = {};
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf(pre) === 0) data[k.slice(pre.length)] = localStorage.getItem(k); });
+    return { app: 'cardos-account', user: getUsers().filter(function (u) { return u.id === me.id; })[0], data: data };
+  }
+  function importAccount(file) {
+    if (!file || file.app !== 'cardos-account' || !file.user || !file.data) throw new Error('That is not a Cardos account file');
+    var name = validateUsername(file.user.username), users = getUsers();
+    var old = users.filter(function (u) { return u.username.toLowerCase() === name.toLowerCase(); })[0];
+    if (old && old.passwordHash !== file.user.passwordHash) throw new Error('A different account here already uses that name');
+    if (old && !confirm('Replace the progress for ' + name + ' on this device with the file?')) return false;
+    var id = old ? old.id : users.reduce(function (m, u) { return Math.max(m, u.id); }, 0) + 1;
+    var pre = DATA_PREFIX + id + '_';
+    function keep(n, o) {
+      if (n === '' && typeof o === 'string' && o.indexOf('data:') === 0) return o;
+      if (n && typeof n === 'object' && o && typeof o === 'object') Object.keys(n).forEach(function (i) {
+        var m = Array.isArray(n) && n[i] && n[i].id !== undefined && Array.isArray(o) ? o.filter(function (x) { return x && x.id === n[i].id; })[0] : o[i];
+        n[i] = keep(n[i], m);
+      });
+      return n;
+    }
+    Object.keys(file.data).forEach(function (k) {
+      var v = file.data[k];
+      if (old) try { v = JSON.stringify(keep(JSON.parse(v), JSON.parse(localStorage.getItem(pre + k)))); } catch (e) {}
+      localStorage.setItem(pre + k, v);
+    });
+    if (old) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(pre) === 0 && !(k.slice(pre.length) in file.data)) localStorage.removeItem(k); });
+    else { users.push({ id: id, username: name, salt: file.user.salt, passwordHash: file.user.passwordHash, createdAt: file.user.createdAt }); saveUsers(users); }
+    localStorage.setItem('cardos_claimed', localStorage.getItem('cardos_claimed') || String(id));
+    return true;
+  }
+
+  global.gaingames = {
+    exportAccount: exportAccount, importAccount: importAccount,
+    register: register,
+    login: login,
+    signOut: signOut,
+    getCurrentUser: getCurrentUser,
+    isSignedIn: isSignedIn,
+    restoreSession: restoreSession,
+    getData: getData,
+    setData: setData,
+    clearData: clearData,
+    listUsers: listUsers,
+    VERSION: '2.0.0'
+  };
+})(typeof window !== 'undefined' ? window : this);
+
+/* Cardos accounts: each gaingames account has its own save */
+const ME=gaingames.getCurrentUser(),SAVES=['cardosC','cardosD','cardosE','cardosP','cardosA'];
+const keyFor=(uid,k)=>'gaingames_data_'+uid+'_cardos_'+k;
+const K=k=>ME&&SAVES.includes(k)?keyFor(ME.id,k):k;
+/* progress made before accounts existed moves to the first account that signs in */
+if(ME&&!localStorage.getItem('cardos_claimed')){let ok=true;
+ for(const k of SAVES){const v=localStorage.getItem(k);if(v===null)continue;try{localStorage.removeItem(k);localStorage.setItem(keyFor(ME.id,k),v)}catch(e){localStorage.setItem(k,v);ok=false}}
+ if(ok)localStorage.setItem('cardos_claimed',ME.id)}
+const T={fire:['#ef5b3c','🔥'],water:['#3d9be9','💧'],earth:['#a9793e','⛰️'],electric:['#f2c318','⚡'],light:['#f5e9a0','✨'],dark:['#57466b','🌑'],steel:['#98a6b3','⚙️'],psychic:['#d85fc0','🔮'],poison:['#8e44ad','☠️'],ice:['#8fe3ff','❄️'],fairy:['#ff9ecf','🧚']};
+const WEAK={steel:'fire',fire:'water',water:'electric',electric:'earth',light:'steel',dark:'light',psychic:'dark',earth:'psychic',poison:'earth',ice:'fire',fairy:'steel'};
+const RES={fire:'steel',water:'fire',electric:'water',earth:'electric',psychic:'earth',dark:'psychic',light:'dark',steel:'light',poison:'fairy',ice:'water',fairy:'dark'};
+const typesOf=c=>(c.up=='dual'||c.tag)&&c.sec!=c.type?[c.type,c.sec]:[c.type];
+const HPMAX=[0,80,120,180];
+const PASS=['boost','reduce','hp','retreat','trap','lockitem','lockab','extra','noweak'];
+const WHEN={use:'Once per turn',enter:'When played or evolved',ko:'When knocked out',hit:'When hit by an attack',end:'Between turns',passive:'Always on'};
+const what=t=>/item|gadget/.test(t)?'G':/support|mentor|trainer/.test(t)?'M':/tool|accessor/.test(t)?'A':/stadium|arena/.test(t)?'R':/energy/.test(t)?'e':/pok|attacker|basic|creature/.test(t)?'a':'';
+function parse(text){
+ const all=text.toLowerCase(),fx=[];
+ for(const t of all.split(/[.;,]| and | then /)){
+  const m=t.match(/\d+/),n=m?+m[0]:0,foe=/opponent|foe|enemy/.test(t),w=/bench/.test(t)&&!/on the bench|while/.test(t)?'bench':/all|each|allies|every/.test(t)?'all':'one';
+  const add=(k,v,x)=>fx.push({k,n:v,w:x||w});
+  const st=['poison','burn','paraly','stun','sleep','confus'].find(q=>t.includes(q));
+  if(st)add('status',0,st=='stun'?'paraly':st);
+  else if(/(can.?t|cannot|block|no).*(item|gadget)/.test(t))add('lockitem',1);
+  else if(/(can.?t|cannot|block|no|disable).*abilit/.test(t))add('lockab',1);
+  else if(/can.?t retreat|cannot retreat|trap/.test(t))add('trap',1);
+  else if(/retreat/.test(t))add('retreat',/free|no retreat/.test(t)?9:n||1);
+  else if(/no weakness/.test(t))add('noweak',1);
+  else if(/(extra|additional|another).*energy|energy twice/.test(t))add('extra',1);
+  else if(/move.*energy/.test(t))add('move',n||1);
+  else if(/discard/.test(t)&&foe)add(/energy/.test(t)?'edrop':'hdrop',n||1);
+  else if(/heal|restore/.test(t))add('heal',n||30);
+  else if(/draw/.test(t))add('draw',n||1);
+  else if(/attach|accelerat|charge|gain.*energy/.test(t))add('attach',n||1,/discard/.test(t)?'disc':/hand/.test(t)?'hand':'deck');
+  else if(/recover|return|discard pile|from (your )?discard/.test(t))add('recover',n||1,what(t));
+  else if(/search|find|fetch|from (your )?deck/.test(t))add('search',n||1,what(t));
+  else if(/drag|pull|gust/.test(t)||/switch|swap/.test(t)&&foe)add('gust',1);
+  else if(/switch|swap/.test(t))add('switch',1);
+  else if(/hp/.test(t)&&/\+|more|extra|bonus/.test(t))add('hp',n||20);
+  else if(/less|reduce|shield|armou?r|prevent/.test(t))add('reduce',n||20);
+  else if(/(\+|more|boost|increase|extra).*(damage|dmg)|(damage|dmg).*\+|boost/.test(t))add('boost',n||20);
+  else if(/damage|dmg|counter|deal|ping|retaliat/.test(t))add('dmg',/counter/.test(t)&&n<10?(n||1)*10:n||10);
+ }
+ const trig=/when.*(play|evolve|enter)/.test(all)?'enter':/knocked out|\bko|dies|faint/.test(all)?'ko':/when.*(hit|damaged|attacked)|retaliat/.test(all)?'hit':/between turns|end of|checkup|each turn/.test(all)?'end':fx.every(f=>PASS.includes(f.k))?'passive':'use';
+ return{trig,fx,coin:/coin|flip/.test(all),act:/(while|if|when)[^.]{0,20}active/.test(all),bench:/(while|if)[^.]{0,20}bench|on the bench/.test(all)};
+}
+const LABEL={heal:'heal',draw:'draw',search:'search deck',recover:'take back from discard',attach:'attach energy',move:'move energy to active',switch:'switch your active',gust:"drag a foe's benched card out",dmg:'damage foe',status:'inflict',hdrop:'foe discards cards',edrop:'foe loses energy',boost:'more damage',reduce:'take less damage',hp:'extra HP',retreat:'cheaper retreat',trap:'foe cannot retreat',lockitem:'foe cannot play Gadgets',lockab:'foe abilities off',extra:'attach an extra energy',noweak:'no weakness'};
+const explain=p=>p.fx.length?WHEN[p.trig]+(p.coin?' (coin flip)':'')+(p.act?' (while active)':'')+(p.bench?' (while benched)':'')+': '+p.fx.map(f=>LABEL[f.k]+(f.n>1?' '+f.n:'')+(f.k=='status'?' '+f.w:'')+(f.w=='all'?' (all)':f.w=='bench'?' (bench)':'')).join(', '):'Nothing recognised yet. Try words like heal, draw, damage, energy, item, poison, retreat.';
+const KIND={G:'Gadget',M:'Mentor',A:'Accessory',R:'Arena'};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(K(k)))||d}catch(e){return d}};
+const save=()=>{try{localStorage.setItem(K('cardosC'),JSON.stringify(custom,(k,v)=>k=='p'?undefined:v));localStorage.setItem(K('cardosD'),JSON.stringify(decks))}catch(e){alert('Browser storage is full, so this will be lost when you close the page. Delete some cards.')}};
+const OLD={regen:'between turns heal 20',armor:'takes 20 less damage',power:'+20 damage',feet:'free retreat',draw:'once per turn draw 1',flow:'attach an extra energy'};
+const RULE={G:'Gadget: a small one-off boost. Play as many as you like.',M:'Mentor: a bigger one-off boost. One per turn.',A:'Accessory: a passive boost, only for the card wearing it.',R:'Arena: always on, for BOTH players, until replaced.'};
+const SCOPE={one:'one card',all:'all cards'},WHAT={a:'attacker',e:'energy',G:'Gadget',M:'Mentor',A:'Accessory',R:'Arena'},ANY={any:'all types',...Object.fromEntries(Object.keys(T).map(t=>[t,t+' only']))};
+// effect: [label, amounts, extra choice]
+const SUP={
+G:{heal:['Heal',[10,20,30],SCOPE],draw:['Draw cards',[1,2]],energy:['Attach energy from deck',[1]],boost:['More damage this turn',[10,20]],dmg:['Damage the opponent',[10,20],SCOPE],search:['Search your deck',[1],WHAT],cure:['Cure a status',[1],SCOPE],swap:['Switch your active',[1]],untool:['Remove an opponent\'s Accessory',[1]]},
+M:{heal:['Heal',[30,50,80,120],SCOPE],draw:['Draw cards',[2,3,4,5]],fresh:['Discard hand, draw new',[5,6,7]],energy:['Attach energy from deck',[1,2,3]],boost:['More damage this turn',[20,30,50,60]],dmg:['Damage the opponent',[20,30,50],SCOPE],search:['Search your deck',[1,2,3],WHAT],cure:['Cure statuses',[1],SCOPE],pull:['Drag out an opponent\'s benched card',[1]]},
+A:{hp:['Extra HP',[10,20,30,50]],boost:['Attacks do more',[10,20,30]],reduce:['Takes less damage',[10,20,30]],retreat:['Retreat costs less',[1,2,3,5]],regen:['Heals between turns',[10,20,30]],noweak:['No weakness',[1]],thorns:['Damages whoever hits it',[10,20,30]]},
+R:{boost:['Attacks do more',[10,20,30],ANY],reduce:['All take less damage',[10,20,30],ANY],hp:['All get extra HP',[10,20,30],ANY],regen:['Actives heal between turns',[10,20]],hurt:['Actives take damage between turns',[10,20]],retreat:['All retreats cost less',[1,2,3]]}};
+const ROWS={G:2,M:4,A:3,R:3};
+const oneFx=(k,f)=>{const[l,v,o]=({A:PSV,R:ARENA}[k]||SUP[k])[f.e];return l+(v.length>1||v[0]>1?' '+f.v:'')+(o&&f.o!='one'&&f.o!='any'?' ('+o[f.o]+')':'')};
+const desc=c=>c.steps?c.steps.map(say1).join(', then '):c.fx.map(f=>oneFx(c.sk,f)).join(', ');
+const gv=(c,e,x)=>(c?.fx||[]).filter(f=>f.e==e&&(!f.o||f.o=='any'||f.o==x?.type||f.o=='l1'&&x?.stage==1||f.o=='evo'&&x?.stage>1)).reduce((n,f)=>n+f.v,0);
+const E=(e,v,o)=>({e,v,o});
+const OLDS={Gheal:[E('heal',30,'one')],Gswap:[E('swap',1)],Gfind:[E('search',1,'a')],Gtwo:[E('draw',2)],Mthree:[E('draw',3)],Mfresh:[E('fresh',6)],Mpull:[E('pull',1)],Mnurse:[E('heal',50,'all')],Ahp:[E('hp',30)],Ablade:[E('boost',20)],Aboots:[E('retreat',2)],Ashield:[E('reduce',10)],Rwind:[E('retreat',1,'any')],Rspring:[E('regen',10)],Rwar:[E('boost',10,'any')],Rforge:[E('boost',20,'fire'),E('boost',20,'steel')]};
+let supRec=null,supKind='';
+const CAP={G:{dmg:30,heal:60,draw:3,energy:2,shuffle:4,until:4,reuse:3,nest:1,moveDmg:30,shield:20,moreEn:1,cost:3},M:{dmg:100,heal:180,draw:8,energy:5,shuffle:8,until:8,reuse:8,nest:3,moveDmg:100,shield:60,moreEn:3,cost:3}};
+const passive=k=>k=='A'||k=='R';
+const HIT=['cure','dmg','heal','energy','unenergy','untool','active','burn','poison','sleep','paraly','confus',...['candy','devolve','scoop','moveDmg','moveEn'],'retype'];
+function supRows(){Object.assign(SUP,{A:PSV,R:ARENA});supRec=null;$('rule').textContent=RULE[$('fk').value];$('ex').textContent=''}
+/* Accessory and Arena: always on, shown live on the board */
+function addPassive(){const x=SUP[B.kind][B.act];if(B.steps.length>=ROWS[B.kind])B.note='This card is full. Remove an effect first.';else{B.steps.push(E(B.act,x[1].includes(B.amt)?B.amt:x[1][0],x[2]?B.opt:undefined));B.act=''}drawSim()}
+function drawPassive(){
+ const k=B.kind,a=B.act,x=a&&SUP[k][a],live=[...B.steps,...(a?[E(a,x[1].includes(B.amt)?B.amt:x[1][0],x[2]?B.opt:undefined)]:[])];
+ const tile=(wears,title,star)=>{const got=wears?live:[],hp=180+got.filter(f=>f.e=='hp').reduce((n,f)=>n+f.v,0);
+  return `<div class="mini ${got.length?'target':''}" style="--c:${got.length?'#4bb58a':'#98a6b3'}"><div class="head"><b>${title}</b><b>${hp}</b></div><div class="art">${star?'⭐':'👤'}</div>${got.map(f=>`<div class="tag">${oneFx(k,f)}</div>`).join('')}</div>`};
+ const line=(mine,title)=>`<b>${title}</b><div class="line">${[0,1,2,3,4,5].map(i=>tile(k=='R'||mine&&!i,i?'Bench':mine&&k=='A'?'Wearer':'Active',mine&&!i)).join('')}</div>`;
+ $('sim').innerHTML=`<div class="wiz"><h2>Build your ${KIND[k]}</h2><p>${RULE[k]}</p>
+ <div class="steps">${B.steps.map((f,i)=>`<div>${i+1}. ${oneFx(k,f)} <button onclick="unstep(${i})">✕</button></div>`).join('')||'Nothing added yet.'}</div>
+ <h3>1. Pick what it does</h3><div class="grid">${chips(Object.fromEntries(Object.entries(SUP[k]).map(([e,v])=>[e,v[0]])),a,'act')}</div>
+ ${a?`<h3>2. Set it up</h3>${x[1].length>1?`<p>How much? ${chips(Object.fromEntries(x[1].map(v=>[v,v])),x[1].includes(B.amt)?B.amt:x[1][0],'amt')}</p>`:''}${x[2]?`<p>For ${chips(x[2],B.opt,'opt')}</p>`:''}<button class="go wide" onclick="addPassive()">Add this effect</button><div id="warn">${B.note}</div>`:`<div id="warn">${B.note}</div>`}
+ <h3>${k=='R'?'Both sides feel it':'Only the card wearing it'}</h3>${line(false,'Opponent')}${line(true,'You')}
+ <hr><button onclick="$('sim').style.display='none'">Cancel</button><button class="end" onclick="finish()">Done, save ${B.steps.length} effect(s)</button></div>`;
+}
+/* extra support effects */
+const ten=n=>Array.from({length:n},(_,i)=>(i+1)*10);
+const FIL={any:'every card',...Object.fromEntries(Object.keys(T).map(t=>[t,t+' only'])),l1:'level 1 only',evo:'evolved only'};
+const PSV={hp:['Extra HP',ten(8)],boost:['Attacks do more',ten(6)],vsEvo:['More damage to evolved cards',ten(6)],reduce:['Takes less damage',ten(5)],cheap:['Attacks cost less energy',[1,2,3]],retreat:['Retreat costs less',[1,2,3,5]],regen:['Heals between turns',ten(4)],drain:['Heals when it attacks',ten(5)],thorns:['Damages whoever hits it',ten(6)],burnHit:['Burns whoever hits it',[1]],poisonHit:['Poisons whoever hits it',[1]],paraHit:['Paralyses whoever hits it',[1]],immune:['Immune to statuses',[1]],survive:['Survives one knockout with 10 HP',[1]],noweak:['No weakness',[1]],weakUp:['Weakness hurts more',ten(4)],draw:['Draw extra while active',[1,2]],extra:['Attach extra energy',[1,2]],koDraw:['Draw when knocked out',[1,2,3,5]],fewer:['Gives 1 less prize when knocked out',[1]],more:['Gives 1 more prize when knocked out',[1]]};
+for(const e in PSV)PSV[e][2]=FIL;
+const ARENA={...PSV,hurt:['Actives take damage between turns',ten(4)],bench:['Bench size becomes',[3,4,6,8]],noheal:['Nobody can heal',[1]],noability:['Abilities are switched off',[1]],nogadget:['Gadgets cannot be played',[1]]};
+const bonus=(x,e)=>gv(x.tool,e,x.c)+(shiny(x)?0:gv(G?.arena,e,x.c));
+const MORE={shuffle:'🔄 Shuffle hand, redraw',until:'✋ Draw up to',prizeDraw:'🏆 Draw per prize left',reuse:'♻️ Discard back to deck',nest:'🥚 Deck to bench',candy:'🍬 Evolve early',devolve:'⏬ Devolve',scoop:'👋 Return to hand',moveDmg:'🩸 Move damage',moveEn:'🔀 Move energy',shield:'🛡️ Protect next turn',nowk:'🎯 Ignore weakness',freeRet:'👟 Free retreat',moreEn:'⚡ Extra attach',trap:'🪤 Trap opponent',silence:'🤐 Block Gadgets',bounty:'💰 Extra prize',cost:'💸 Cost: discard',behind:'📉 Only if behind'};
+const BOARD=['candy','devolve','scoop','moveDmg','moveEn'],TENS=['dmg','heal','moveDmg','shield','powerup'],NUM=['draw','shuffle','until','reuse','nest','moreEn','cost'],RIDER=['cost','behind'];
+const WHO={me:'you',foe:'opponent',both:'both players'};
+const sayMore=f=>({shuffle:`${f.who=='both'?'Both players shuffle their hands away and draw':f.who=='foe'?'Opponent shuffles their hand away and draws':'Shuffle your hand away and draw'} ${f.v}`,until:`Draw until you have ${f.v} cards`,prizeDraw:'Draw a card for each prize you have left',reuse:`Shuffle ${f.v} attackers or energy from discard into your deck`,nest:`Put ${f.v} level 1 attacker(s) from deck onto your bench`,candy:'Evolve a card right away, even skipping a level',devolve:'Devolve an evolved card',scoop:`Return ${f.s=='foe'?"an opponent's":'your'} card to hand`,moveDmg:`Move ${f.v} damage from your card to the opponent's active`,moveEn:'Move 1 energy to another of your cards',shield:`Your cards take ${f.v} less damage next turn`,nowk:'Ignore weakness this turn',freeRet:'Retreat for free this turn',moreEn:`Attach ${f.v} extra energy this turn`,trap:'Opponent cannot retreat next turn',silence:'Opponent cannot play Gadgets next turn',bounty:'Take 1 extra prize for a knockout this turn',cost:`Discard ${f.v} other card(s) to play this`,behind:'Only if you have more prizes left than your opponent'})[f.a];
+const timed=(k,s)=>G.fx.filter(e=>e.k==k&&e.s===s&&e.until>=G.turn).reduce((n,e)=>n+e.v,0);
+function doMore(f,s){
+ const o=foe(s),a=f.a,add=(k,side,v,later=0)=>G.fx.push({k,s:side,v,until:G.turn+later});
+ if(a=='shuffle')(f.who=='both'?[s,o]:f.who=='foe'?[o]:[s]).forEach(p=>{p.deck.push(...p.hand.splice(0));shuffle(p.deck);draw(p,f.v)});
+ if(a=='until')draw(s,Math.max(0,f.v-s.hand.length));
+ if(a=='prizeDraw')draw(s,s.prize.length);
+ if(a=='reuse'){for(let i=0;i<f.v;i++){const j=s.disc.findIndex(c=>c.k!='s');if(j>=0)s.deck.push(...s.disc.splice(j,1))}shuffle(s.deck)}
+ if(a=='nest')for(let i=0;i<f.v&&s.bench.length<benchMax(s);i++){const j=s.deck.findIndex(basic);if(j<0)break;s.bench.push({c:s.deck.splice(j,1)[0],dmg:0,en:[],turn:G.turn})}
+ if(a=='shield')add('shield',s,f.v,1);
+ if(a=='powerup')add('powerup',s,f.v,2);
+ if(a=='nowk'||a=='freeRet'||a=='bounty')add(a,s,1);
+ if(a=='moreEn')add(a,s,f.v);
+ if(a=='trap'||a=='silence')add(a,o,1,1);
+}
+const benchMax=p=>G.bmax[p.name]||gv(G.arena,'bench')||5;
+const later=(y,p)=>p.hand.find(c=>c.k=='a'&&!y.c.solo&&(c.from===y.c.n||custom.some(m=>m.n===c.from&&m.from===y.c.n)));
+function applyMore(y,a,f,s,p){
+ if(a=='candy'){const c=later(y,p);(y.under||=[]).push(y.c);y.c=c;y.st=null;y.turn=G.turn;p.hand.splice(p.hand.indexOf(c),1)}
+ if(a=='devolve'){p.hand.push(y.c);y.c=y.under.pop()}
+ if(a=='scoop'){p.hand.push(y.c.orig||y.c,...(y.under||[]));p.disc.push(...y.en.map(eCard),...(y.tool?[y.tool]:[]));if(p.act===y)p.act=null;else p.bench.splice(p.bench.indexOf(y),1)}
+ if(a=='moveDmg'){const t=foe(p).act,n=Math.min(f.v,y.dmg);if(t){y.dmg-=n;t.dmg+=n}}
+ if(a=='moveEn'){const t=y===p.act?p.bench[0]:p.act;if(t)t.en.push(y.en.pop())}
+}
+/* a Gadget or Mentor being played */
+const stepFor=f=>({heal:{a:'heal',s:'own'},energy:{a:'energy',s:'own'},cure:{a:'cure',s:'own'},dmg:{a:'dmg',s:'foe'},swap:{a:'active',s:'own'},pull:{a:'active',s:'foe'},untool:{a:'untool',s:'foe'}})[f.e];
+const riders=(c,s)=>(c.steps||[]).every(f=>f.a=='cost'?s.hand.length>f.v:f.a!='behind'||s.prize.length>foe(s).prize.length);
+const usable=(c,s)=>c.steps?riders(c,s)&&c.steps.some(f=>!RIDER.includes(f.a)&&!HIT.includes(f.a)||cands({f,s,p:f.s=='foe'?foe(s):s}).length>0):c.fx.some(f=>{const q=stepFor(f);if(!q)return true;const p=q.s=='foe'?foe(s):s;return cands({f:q,s,p}).length>0});
+function useSupport(c,s){
+ if(c.steps){FLIPS={};for(const f of c.steps)if(f.a=='cost')for(let i=0;i<f.v&&s.hand.length;i++)s.disc.push(...s.hand.splice(Math.random()*s.hand.length|0,1));return c.steps.forEach(f=>doStep(f,s.act,s))}
+ for(const f of c.fx){const q=stepFor(f);
+  if(q)doStep({...q,v:f.v,q:f.o=='all'?'all':1},s.act,s);
+  else if(f.e=='draw')draw(s,f.v);
+  else if(f.e=='fresh'){s.disc.push(...s.hand.splice(0));draw(s,f.v)}
+  else if(f.e=='boost')G.boost+=f.v;
+  else if(f.e=='search')doStep({a:'search',t:f.o,q:f.v},s.act,s);
+ }
+}
+let custom=load('cardosC',[]),decks=load('cardosD',{me:{},cpu:{}}),view=custom.length?'deck':'make',who='me',mk={k:'a'},G,sel=null,mode=null;
+
+const base=[];
+for(const t in T)base.push({id:'e'+t,k:'e',type:t,n:t+' energy'});
+custom.forEach(c=>{if(typeof c.ab=='string')c.ab=c.ab?{n:'Ability',text:OLD[c.ab]}:null});
+custom.forEach(c=>{if(typeof c.fx=='string')c.fx=OLDS[c.sk+c.fx]});
+const all=()=>base.concat(custom),find=id=>all().find(c=>c.id===id);
+const cost=d=>Math.max(1,Math.min(8,Math.ceil(d/40)));
+
+const ICON={G:'🧰',M:'🧑‍🏫',A:'🎽',R:'🏟️'},SCOL={G:'#4bb58a',M:'#e58a3a',A:'#8c7ae0',R:'#cf5575'};
+const colour=c=>c.type?T[c.type][0]:SCOL[c.sk];
+const orb=t=>`<span class="orb" style="--c:${t?T[t][0]:'#ddd'}">${t?T[t][1]:'★'}</span>`;
+const art=c=>c.pic?`<img class="art" loading="lazy" decoding="async" src="${c.pic}" alt="">`:`<div class="art">${c.type?T[c.type][1]:ICON[c.sk]}</div>`;
+function face(c,extra='',click='',cls=''){
+ let h=`<div class="head"><b>${esc(c.n)}</b>${c.k=='a'?`<b>${c.hp} HP</b>${orb(c.type)}${two(c)?orb(c.sec):''}`:''}</div><small>${c.k=='a'?(c.ult?'ULTIMATE':c.tag?'TAG TEAM':c.apex?'APEX':c.solo?'No evolution':'Level '+c.stage)+(c.from?', evolves from '+esc(c.from):''):c.k=='s'?KIND[c.sk]:'Energy'}</small>${art(c)}`;
+ if(c.k=='a')h+=(c.ab?`<div class="abil"><b>${esc(c.ab.n)}</b> ${esc(c.ab.text)}</div>`:'')+c.atk.map(a=>`<div class="atk"><span>${a[4]=='buff'?orb(c.type)+orb(c.sec):Array.from({length:cost(a[1])},(_,i)=>orb(i?'':c.type)).join('')}</span><span>${esc(a[0])}${a[3]?'<br><small>ULTIMATE: once per game</small>':''}</span><b>${a[1]}</b></div>${a[2]?'<small>'+(a[4]=='mega'?'Choose one: ':'')+a[2].map(say1).join(a[4]=='mega'?' OR ':', then ')+'</small>':''}`).join('')+`<div class="foot">Retreat ${orb('').repeat(c.rc)}</div>`;
+ else if(c.k=='s')h+=`<div class="abil">${desc(c)}</div>`;
+ if(c.k=='a')h=h.replace(/<div class="foot">/,`<div class="foot">Weak: ${typesOf(c).map(t=>WEAK[t]).map(orb).join('')} +30 · Resist: ${typesOf(c).map(t=>orb(RES[t])).join('')} −10</div>${c.up&&c.up!='dual'?`<div class="abil"><b>${UP[c.up]}${c.up=='dual'?' '+T[c.sec][1]+' '+c.sec:''}</b> ${UPRULE[c.up]}</div>`:''}<div class="foot">`);
+ if(isFull(c))h=h.replace(art(c),'<div class="gap"></div>');
+ h=h.replace('<small>',`<small>${RARI[rarity(c)]} ${c.special?SPEC[c.special]+' · ':''}`);
+ return `<div class="card ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" ${click?`onclick="${click}"`:''}>${h}${extra}</div>`;
+}
+function mini(c,click,cls='',u){
+ const max=u&&maxHp(u),hp=u?max-u.dmg:c.hp;
+ return `<div class="mini ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" onclick="${click}"><div class="head"><b>${esc(c.n)}</b>${two(c)?T[c.sec][1]:''}${c.k=='a'?`<b>${hp}</b>`:''}</div>${art(c)}${u?`<div class="hp"><i style="width:${hp/max*100}%;background:${hp>max/2?'#2fe07a':hp>max/4?'#ffc531':'#ff4d4d'}"></i></div><div>${u.en.map(t=>ePics[t]?`<img class="orb" src="${ePics[t]}" alt="${t}">`:orb(t)).join('')}</div>${u.tool?`<div class="tag">🎽 ${esc(u.tool.n)}</div>`:''}${u.st?`<div class="status">${STAT[u.st]}</div>`:''}`:`<div class="tag">${c.k=='a'?c.ult?'ULTIMATE':c.tag?'TAG TEAM':c.apex?'APEX':c.solo?'No evolution':'Level '+c.stage:c.k=='s'?KIND[c.sk]:'Energy'}</div>`}<u onclick="event.stopPropagation();zoom('${c.id}')">i</u></div>`;
+}
+function zoom(id){$('zoom').innerHTML=face(find(id));$('zoom').style.display='flex'}
+const pile=(n,label)=>`<div class="pile"><div class="back">${n}</div>${label}</div>`;
+const backs=n=>`<div class="fan">${'<div class="back sm"></div>'.repeat(n)}</div>`;
+function drawGame(){
+ const s=G.me,my=G.who=='me'&&!G.over,j=!G.over&&job();
+ const spot=(k,i,cls='')=>{const x=unit(G[k],i);return x?mini(x.c,`tapUnit('${k}',${i})`,cls+(j&&cands(j).includes(x)?' target':''),x):`<div class="mini empty ${cls}">${i<0?'Active':'Bench'}</div>`};
+ const bench=k=>`<div class="line">${Array.from({length:Math.max(benchMax(G[k]),G[k].bench.length)},(_,i)=>spot(k,i)).join('')}</div>`;
+ const active=k=>`<div class="mid">${pile(G[k].prize.length,'Prizes')}${spot(k,-1,'big')}${pile(G[k].deck.length,'Deck')}</div>`;
+ const acts=my&&s.act?s.act.c.atk.flatMap((a,i)=>(a[4]=='mega'?[0,1]:[0]).map(k=>`<button class="go" ${G.turn>1&&G.cpu.act&&payable(s.act,a[1],a)&&!j&&!(a[3]&&s.ultUsed)&&s.act.rest!=G.turn?'':'disabled'} onclick="attack(${i},${k})">${esc(a[0])} <b>${a[1]}</b>${a[4]=='mega'?'<br><small>'+say1(a[2][k])+'</small>':''}</button>`)).join('')+'<button onclick="retreat()">Retreat</button>':'';
+ const abil=my?[-1,...s.bench.keys()].map(i=>{const x=unit(s,i);return x&&!x.used&&ab(x)?.trig=='use'&&on(x,s)&&!locked(s)?`<button class="ability" onclick="useAb(${i})">✦ ${esc(x.c.ab.n)}</button>`:''}).join(''):'';
+ const tip=j?j.f.a=='peek'?sayUlt({...j.f,v:j.left}):'Tap a glowing card: '+say1({...j.f,q:j.left,coin:null}):!my?(G.over||"Opponent's turn: "+esc(G.log[0]||'')):!s.act?'Choose your active attacker':sel!==null?'Tap the card to use it on':'Your turn';
+ $('app').innerHTML=`<div class="board"><div class="top"><button onclick="nav('deck')">Leave</button><span>Opponent's hand</span>${backs(G.cpu.hand.length)}</div>${bench('cpu')}${active('cpu')}
+ ${j&&j.f.a=='peek'?`<b>Opponent's hand</b><div class="hand">${G.cpu.hand.map((c,i)=>mini(c,`tapPeek(${i})`,cands(j).includes(c)?'target':'dim')).join('')}</div><button onclick="skipPick()">Done discarding</button>`:''}<div class="centre"><div class="stadium">${G.arena?'🏟️ '+esc(G.arena.n)+'<br><small>'+desc(G.arena)+'</small>':'No Arena'}</div><div class="banner">${tip}</div><div class="news">${G.log.slice(0,3).map(esc).join('<br>')}</div></div>
+ ${active('me')}<div class="controls">${acts}${abil}${my?'<button class="end" onclick="end()">End turn</button>':''}</div>${bench('me')}
+ <div class="hand">${s.hand.map((c,i)=>mini(c,`tapHand(${i})`,sel===i?'sel':'')).join('')}</div></div>`;
+}
+const opts=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${l}</option>`).join('');
+const names=o=>Object.fromEntries(Object.keys(o).map(k=>[k,k]));
+const count=d=>Object.values(d).reduce((a,b)=>a+b,0);
+
+function nav(v){editId=null;view=v;render()}
+function render(){
+ if(!ME){$('app').innerHTML=gate();return}
+ if(view=='game')return drawGame();
+ let h=`<div style="float:right;position:relative;z-index:2">👤 ${esc(ME.username)} <button onclick="logOut()">Log out</button></div><h1>Cardos</h1><button class="${view=='deck'?'on':''}" onclick="nav('deck')">Build deck</button><button class="${view=='make'?'on':''}" onclick="nav('make')">Make a card</button><button class="${view=='packs'?'on':''}" onclick="nav('packs')">Packs${readBox('inbox',[]).length?' 🎁':''}</button>`;
+ if(view=='packs'){$('app').innerHTML=h+packsView();return}
+ if(view=='make'){$('app').innerHTML=h+maker();return pad()}
+ const d=decks[who];
+ h+=`<h2>${who=='me'?'Your':"Opponent's"} deck: ${count(d)}/60</h2><button onclick="who=who=='me'?'cpu':'me';render()">${who=='me'?"Edit opponent's deck (optional)":'Back to your deck'}</button><button onclick="auto()">🎲 Auto-build new deck</button><button onclick="decks[who]={};save();render()">Clear</button><button class="on" onclick="start()">Start match</button><p>Max 4 copies per name (energy unlimited). The opponent copies your deck if theirs is empty.</p>${custom.length?'':'<p><strong>You have no cards yet. Open Make a card to create your first one.</strong></p>'}<div class="row">`;
+ h+=all().filter(c=>!c.special).map(c=>face(c,`<br><button onclick="add('${c.id}',-1)">−</button> <strong>${d[c.id]||0}</strong> <button onclick="add('${c.id}',1)">+</button>${custom.includes(c)?`<br><button onclick="editCard('${c.id}')">Edit</button><button onclick="copyCard('${c.id}')">Copy</button><button onclick="del('${c.id}')">Delete</button>`:''}`)).join('');
+ $('app').innerHTML=h+'</div>';
+}
+const copies=(d,n)=>Object.keys(d).reduce((s,id)=>s+(find(id)?.n===n?d[id]:0),0);
+function add(id,v){if(who=='cpu')setAuto(false);const d=decks[who],c=find(id);if(v>0&&c.up=='radiant'&&hasRadiant(d))return alert('Only one Radiant card is allowed in a deck.');if(v>0&&(count(d)>=60||c.k!='e'&&copies(d,c.n)>=4))return;d[id]=Math.max(0,(d[id]||0)+v);if(!d[id])delete d[id];save();render()}
+function del(id){const gone=custom.filter(c=>c.id==id||c.base==id).map(c=>c.id);custom=custom.filter(c=>!gone.includes(c.id));gone.forEach(i=>{delete decks.me[i];delete decks.cpu[i]});save();render()}
+const typesIn=d=>[...new Set(Object.keys(d).map(find).filter(c=>c?.k=='a').map(c=>c.type))];
+const bases=c=>custom.filter(o=>o.k=='a'&&o.n===c.from&&!o.solo&&o.stage==(c.ult?1:c.stage-1)&&o.type==c.type);
+const lineOk=c=>basic(c)||bases(c).some(lineOk);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* would this deck actually get anything out of the card? */
+function useful(c,att){
+ const fits=f=>att.some(a=>!f.o||f.o=='any'||f.o==a.type||f.o=='l1'&&a.stage==1||f.o=='evo'&&a.stage>1);
+ if(c.sk=='R')return c.fx.some(f=>f.o&&f.o!='any'?fits(f):f.e=='cheap'?att.some(a=>a.atk.some(x=>x[1]>40)):f.e=='retreat'&&att.some(a=>a.rc>1));
+ if(c.sk=='A')return c.fx.some(fits);
+ return !c.steps?.some(f=>f.a=='candy')||att.some(a=>a.stage>1);
+}
+/* builds a fresh random deck each time */
+function fill(d,avoid){
+ for(const k in d)delete d[k];
+ const att=custom.filter(c=>c.k=='a'&&!c.special&&lineOk(c)),open=shuffle([...new Set(att.filter(basic).map(c=>c.type))]);
+ open.sort((a,b)=>avoid.includes(a)-avoid.includes(b));
+ const types=open.slice(0,rnd(1,Math.max(1,Math.min(3,open.length-(avoid.length?0:1)))));
+ const radiantOk=c=>c.up!='radiant'||!hasRadiant(d);
+ const put=(c,n,cap)=>{while(n-->0&&count(d)<cap&&copies(d,c.n)<4&&radiantOk(c))d[c.id]=(d[c.id]||0)+1};
+ const pool=shuffle(att.filter(c=>types.includes(c.type))),target=rnd(14,22);
+ for(const b of pool.filter(basic)){if(count(d)>=target)break;put(b,rnd(2,4),24);
+  if(d[b.id])for(let at=b;;){const next=shuffle(pool.filter(c=>!c.solo&&c.from===at.n&&bases(c).includes(at)))[0];if(!next)break;put(next,Math.min(d[at.id]||0,rnd(1,3)),26);if(!d[next.id])break;at=next}}
+ const chosen=Object.keys(d).map(find),total=count(d)+rnd(10,18);
+ let arena=false;
+ for(const c of shuffle(custom.filter(c=>c.k=='s'&&!c.special&&useful(c,chosen)))){
+  if(count(d)>=total)break;if(c.sk=='R'){if(arena)continue;arena=true}
+  put(c,c.sk=='R'?rnd(1,2):rnd(1,3),Math.min(40,total))}
+ const energy=types.length?types:shuffle(Object.keys(T)).slice(0,1),need=t=>chosen.filter(a=>a.type==t).reduce((n,a)=>n+d[a.id],0)||1;
+ const goal=att.some(basic)?60:count(d)+20;
+ while(count(d)<goal){const t=energy.slice().sort((a,b)=>(d['e'+a]||0)/need(a)-(d['e'+b]||0)/need(b))[0];d['e'+t]=(d['e'+t]||0)+1}
+}
+function auto(){
+ const rival=who=='me'?'cpu':'me',mirror=who=='me'&&(cpuAuto||!count(decks.cpu));
+ fill(decks[who],mirror?[]:typesIn(decks[rival]));
+ if(who=='cpu')setAuto(true);
+ if(mirror){fill(decks.cpu,typesIn(decks.me));setAuto(true)}
+ save();render();
+ if(!custom.some(c=>c.k=='a'&&c.stage==1))alert('Energy added. Make a level 1 attacker so you can start a match.');
+}
+let cpuAuto=load('cardosA',false);
+const setAuto=v=>{cpuAuto=v;try{localStorage.setItem(K('cardosA'),JSON.stringify(v))}catch(e){}};
+
+function maker(){
+ const a=mk.k=='a',L=(t,h)=>`<label>${t}${h}</label>`;
+ return `<div class="maker"><div class="panel">`+L('Card',`<select onchange="mk={k:this.value};render()">${opts({a:'Attacker',s:'Support',e:'Energy picture'},mk.k)}</select>`)+(mk.k=='e'?'<input id="fn" hidden>'+L('Energy type',`<select id="et">${opts(names(T))}</select>`)+'<p>Draw or upload a picture below, then save. It is used on every card of that energy.</p><button onclick="setEnergy($(\'et\').value,\'\')">Remove picture</button>':L('Name','<input id="fn" maxlength="18">'))+(mk.k=='e'?'':
+ (a?L('Type',`<select id="ft">${opts(names(T))}</select>`)+L('Level',`<select id="fs" onchange="limits()">${opts({0:'No evolution',1:1,2:2,3:3,4:'Ultimate',5:'Apex',6:'Tag Team'},1)}</select>`)+L('Evolves from','<input id="ff" placeholder="levels 2 and 3">')+`<div id="t2Row" hidden>${L('Second type',`<select id="t2">${opts(names(T),'water')}</select>`)}</div><div id="upRow">${L('Upgrade',`<select id="fu" onchange="upPick()">${opts(UP)}</select><select id="f2" hidden>${opts(Object.fromEntries(Object.keys(T).map(t=>[t,'+ '+t])),'water')}</select>`)}<small id="upr"></small></div>`+L('HP','<select id="fh"></select>')+L('Retreat cost','<select id="fr"></select>')+
+ `<fieldset><legend>Attacks</legend>${[0,1].map(i=>`<input id="a${i}" placeholder="Attack ${i+1} name"><select id="d${i}">${dmg()}</select> <button onclick="openSim(${i})">Command attack</button> <button onclick="delete atkRec[${i}];$('e${i}').textContent='';preview()">✕</button><br><small id="e${i}"></small><br>`).join('')}</fieldset>
+ <fieldset><legend>Ability (replaces attack 2, or attack 1 on an Ultimate)</legend><input id="an" placeholder="Ability name"> <button onclick="openSim()">Command ability</button><textarea id="fa" rows="2" placeholder="or type it: once per turn, heal 30" oninput="abLock();$('ex').textContent=this.value.trim()?explain(parse(this.value)):''"></textarea><small id="ex"></small></fieldset>`
+ :L('Kind',`<select id="fk" onchange="supRows();preview()">${opts(KIND)}</select>`)+`<p id="rule"></p><button onclick="openSim('sup')">Command effect</button><p id="ex"></p>`))+
+ `${mk.k=='e'?'':L('Rarity',`<select id="rar">${opts(Object.fromEntries(RAR.map((n,i)=>[i,n])))}</select>`)}<fieldset><legend>Picture</legend><canvas id="cv" width="240" height="140"></canvas><br><input type="color" id="pc" value="#2b1b45"><button onclick="clearPad();preview()">Clear</button><input type="file" accept="image/*" onchange="upload(this)"></fieldset><button class="go" id="save" onclick="make()">${mk.k=='e'?'Save picture':'Save card'}</button> <span id="msg"></span></div><div id="pv"></div></div>`;
+}
+const draft=()=>{if(mk.k=='e'){const t=$('et').value;return{k:'e',type:t,n:t+' energy',pic:drawn?$('cv').toDataURL('image/jpeg',.7):ePics[t]}}const c={k:mk.k,n:$('fn').value||'Your card',pic:drawn?$('cv').toDataURL('image/jpeg',.7):'',rar:+($('rar')?.value||0)};
+ if(c.k=='s'){const k=$('fk').value,r=supKind==k&&supRec||[];return{...c,sk:k,fx:passive(k)?r:[],steps:passive(k)?undefined:r}}
+ const t=$('fa').value.trim(),atk=(isApex()?[0]:t?[isUlt()?1:0]:[0,1]).filter(i=>$('a'+i).value.trim()).map(i=>[$('a'+i).value,+$('d'+i).value,atkRec[i],isUlt()&&i==1,isTag()?(i?'mega':'buff'):'']);
+ return{...c,type:$('ft').value,stage:+$('fs').value%5||1,solo:$('fs').value=='0'||isApex()||isTag(),apex:isApex(),tag:isTag(),up:isUlt()||isTag()?'':$('fu').value,sec:isTag()?$('t2').value:$('f2').value,ult:isUlt(),from:$('fs').value>1&&$('fs').value<5?$('ff').value:'',hp:+$('fh').value,rc:+$('fr').value,atk,ab:t?{n:$('an').value||'Ability',text:t}:null}};
+const preview=()=>{if($('pv'))$('pv').innerHTML=face(draft())};
+function dmg(){let s='<option value="0">0</option>';for(let i=10;i<=200;i+=10)s+=`<option ${i==10?'selected':''}>${i}</option>`;return s}
+function limits(){const s=+$('fs').value,u=s==4,max=u?300:s?HPMAX[s]:200;let h='',r='';for(let i=u?160:10;i<=max;i+=10)h+=`<option ${i==max?'selected':''}>${i}</option>`;for(let i=u?3:s||1;i<=(u||!s?5:s+2);i++)r+=`<option>${i}</option>`;$('fh').innerHTML=h;$('fr').innerHTML=r;
+ [0,1].forEach(i=>{const top=u?(i?250:100):200;$('d'+i).innerHTML=Array.from({length:top/10+(u?0:1)},(_,n)=>`<option ${n*10+(u?10:0)==10?'selected':''}>${n*10+(u?10:0)}</option>`).join('');$('e'+i).textContent=''});
+ upPick();atkRec={};$('d0').onchange=apexHP;$('a0').placeholder=u?'Attack (damage + drawback)':'Attack 1 name';$('a1').placeholder=u?'ULTIMATE attack name':'Attack 2 name';if(isApex())apexSetup();if(isTag())tagSetup();abLock();rarLock()}
+function abLock(){const on=!!$('fa').value.trim(),slot=isUlt()?0:1;[0,1].forEach(i=>$('a'+i).disabled=$('d'+i).disabled=isApex()?i==1:on&&i==slot);$('fa').disabled=$('an').disabled=isApex()||isTag();if(isTag())$('a0').disabled=$('a1').disabled=$('d1').disabled=false}
+let drawn=false;
+function clearPad(){const x=$('cv').getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,140);drawn=false}
+function pad(){
+ atkRec={};
+ mk.k=='a'?limits():mk.k=='s'&&supRows();
+ const c=$('cv'),x=c.getContext('2d');let p=null;clearPad();
+ document.querySelector('.panel').oninput=document.querySelector('.panel').onchange=preview;preview();
+ const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*240/r.width,(e.clientY-r.top)*140/r.height]};
+ c.onpointerdown=e=>{p=at(e);c.setPointerCapture(e.pointerId)};c.onpointerup=()=>{p=null;preview()};
+ c.onpointermove=e=>{if(!p)return;const q=at(e);x.strokeStyle=$('pc').value;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();p=q;drawn=true};
+}
+function upload(el){const f=el.files[0];if(!f)return;const i=new Image();i.onload=()=>{const s=Math.max(240/i.width,140/i.height);$('cv').getContext('2d').drawImage(i,(240-i.width*s)/2,(140-i.height*s)/2,i.width*s,i.height*s);drawn=true;URL.revokeObjectURL(i.src);preview()};i.src=URL.createObjectURL(f)}
+let ePics=load('cardosE',{});
+base.forEach(c=>{if(c.k=='e')c.pic=ePics[c.type]});
+function setEnergy(t,pic){if(pic)ePics[t]=pic;else delete ePics[t];find('e'+t).pic=pic;try{localStorage.setItem(K('cardosE'),JSON.stringify(ePics))}catch(e){alert('Browser storage is full, so this picture will be lost when you close the page.')}preview();$('msg').textContent=pic?'Energy picture saved.':'Picture removed.'}
+function make(){
+ const rar=+($('rar')?.value||0),old=editId&&find(editId);
+ if(mk.k=='e')return drawn?setEnergy($('et').value,$('cv').toDataURL('image/jpeg',.7)):$('msg').textContent='Draw or upload a picture first.';
+ const n=$('fn').value.trim(),fail=m=>$('msg').textContent=m;
+ if(!n)return fail('Give your card a name.');
+ const c={id:'c'+Date.now(),k:mk.k,n,pic:drawn?$('cv').toDataURL('image/jpeg',.7):''};
+ if(c.k=='a'){
+  Object.assign(c,{type:$('ft').value,stage:+$('fs').value%5||1,solo:$('fs').value=='0'||isApex()||isTag(),apex:isApex(),tag:isTag(),up:isUlt()||isTag()?'':$('fu').value,sec:isTag()?$('t2').value:$('f2').value,ult:isUlt(),from:$('ff').value.trim(),hp:+$('fh').value,rc:+$('fr').value,ab:recorded&&$('fa').value==recorded.text?{n:$('an').value.trim()||'Ability',...recorded}:$('fa').value.trim()?{n:$('an').value.trim()||'Ability',text:$('fa').value.trim()}:null,atk:[]});
+  if(c.ab&&!c.ab.steps&&!parse(c.ab.text).fx.length)return fail('The game does not recognise that ability yet.');
+  if(c.up=='dual'&&c.sec==c.type)return fail('Pick a second type that is different from the first.');
+  if(c.stage==1)c.from='';
+  else if(!all().some(o=>o.k=='a'&&o.n===c.from&&!o.solo&&o.stage==(c.ult?1:c.stage-1)))return fail(c.ult?'An Ultimate must evolve from a level 1 card: type its exact name.':'"Evolves from" must exactly match a card one level lower.');
+  for(const i of c.apex?[0]:c.ab?[c.ult?1:0]:[0,1]){const an=$('a'+i).value.trim();if(an)c.atk.push([an,+$('d'+i).value,atkRec[i],c.ult&&i==1,c.tag?(i?'mega':'buff'):''])}
+  if(c.tag){if(c.sec==c.type)return fail('A Tag Team needs two different types.');if(c.atk.length<2)return fail('Name both attacks.');if(!atkRec[0]?.length)return fail('Give the first attack a buff with Command attack.');if(atkRec[1]?.length!=2)return fail('The Mega attack needs exactly 2 effects: use its Command attack.')}
+  if(c.ult){if(!c.atk.some(a=>a[3]))return fail('Name the Ultimate attack.');if(!c.ab&&(c.atk.length<2||!atkRec[0]?.length))return fail('Name the first attack and press Command attack to give it a drawback.')}
+  if(!c.atk.length&&!c.ab)return fail('Name at least one attack.');
+ }else {if(!supRec||supKind!=$('fk').value)return fail('Press Command effect first.');const k=$('fk').value;Object.assign(c,{sk:k,fx:passive(k)?supRec:[],steps:passive(k)?undefined:supRec})}
+ c.rar=rar;if(old&&c.k=='s'&&!passive(c.sk)&&!old.steps&&supRec===old.fx){c.fx=old.fx;delete c.steps}
+ const was=!!editId;store(c);save();fail(was?'Changes saved.':'Saved. Add it in Build deck.');
+}
+
+for(const d of[decks.me,decks.cpu])for(const id in d)if(!find(id))delete d[id];
+const STAT={burn:'Burn',poison:'Poison',sleep:'Sleep',paraly:'Paralyse',confus:'Confuse'};
+const KINDS={a:'attacker',e:'energy',G:'Gadget',M:'Mentor',A:'Accessory',R:'Arena'};
+const ACT={...STAT,cure:'Cure status',dmg:'Damage',heal:'Heal',energy:'Give energy',unenergy:'Remove energy',untool:'Remove item',active:'Make active',draw:'Draw',search:'Search deck for selected hand card',recover:'Recover selected from discard',drop:'Discard selected hand cards',stadium:'Remove stadium'};
+let ATK=false,B,recorded=null,atkRec={},simFor='ab',FLIPS={};
+function openSim(t='ab'){if(t===1&&$('a1').disabled||t==='ab'&&(isApex()||isTag()))return;simFor=t;B=null;resetSim();$('sim').style.display='block'}
+function resetSim(){
+ const u=()=>({hp:180,st:null,en:5,tool:true}),h=()=>['a','a','e','G','M','A','R'];
+ B={m:Array.from({length:6},u),o:Array.from({length:6},u),hm:h(),ho:h(),arena:true,sel:new Set(),steps:[],trig:B?.trig||'use',amt:B?.amt||20,en:B?.en||1,mod:B?.mod||{sign:1,v:20,per:'heads',n:1},coin:{face:'',n:1},act:'',note:'',kindPick:'any',newType:'water',kind:simFor=='sup'?$('fk').value:'',opt:'any'};
+ B.m[2].st='burn';B.m[3].hp=100;drawSim();
+}
+function pick(k){B.sel.has(k)?B.sel.delete(k):B.sel.add(k);drawSim()}
+const say1=f=>{const pre=f.coin?`${f.coin.n?'Flip '+f.coin.n+' coin'+(f.coin.n>1?'s':''):'Flip until tails'}, for each ${f.coin.face}: `:'';return pre+say0(f)};
+const PER={heads:'heads flipped',tails:'tails flipped',used:'time this attack was used before',low:'10 HP this card is missing',high:'10 HP this card has left'};
+const say0=f=>{if(f.a=='powerup')return `Your attacks do ${f.v} more damage next turn`;if(f.a=='rest'||f.a in ULTFX)return sayUlt(f);if(f.a in MORE)return sayMore(f);if(f.a=='mod')return `${f.sign>0?'+':'−'}${f.v} damage for each ${PER[f.per]}${f.per=='heads'||f.per=='tails'?' ('+(f.n?f.n+' coin'+(f.n>1?'s':''):'flip until tails')+')':''}`;const who=f.s=='self'?'this card':(f.q=='all'?'all':f.q)+' of '+(f.s=='foe'?"the opponent's cards":'your cards'),v=f.v;
+ return f.a in STAT?`${STAT[f.a]} ${who}`:f.a=='cure'?`Cure ${f.st?STAT[f.st]+' from ':''}${who}`:f.a=='dmg'?`Deal ${v} damage to ${who}`:f.a=='heal'?`Heal ${v} from ${who}`:f.a=='energy'?`Attach ${v} energy to ${who}`:f.a=='unenergy'?`Remove ${v} energy from ${who}`:f.a=='untool'?`Remove the item from ${who}`:f.a=='active'?`Move ${who} to active`:f.a=='draw'?`Draw ${v}`:f.a=='search'?`Search your deck for ${f.q} ${KINDS[f.t]}`:f.a=='recover'?`Recover ${f.q} ${KINDS[f.t]} from discard`:f.a=='drop'?`${f.s=='foe'?'Opponent discards':'You discard'} ${f.q} card(s)`:'Remove the Arena'};
+function cmd(a){
+ const v=B.amt,keys=[...B.sel],add=f=>B.steps.push(B.coin.face?{...f,coin:{n:B.coin.n,face:B.coin.face}}:f),warn=m=>$('warn').textContent=B.note=m;
+ const amount=a=>['energy','unenergy'].includes(a)?B.en:TENS.includes(a)?Math.min(200,Math.ceil(v/10)*10):Math.min(10,v);
+ if(a=='draw'){add({a,v:amount(a)});for(let i=0;i<amount(a);i++)B.hm.push('a')}
+ else if(a=='stadium'){add({a});B.arena=false}
+ else if(['search','recover','drop'].includes(a)){
+  const hand=keys.filter(k=>k[0]=='h');if(!hand.length)return warn('Select a hand card first.');
+  if(a=='drop'){for(const [p,s] of [['hm','own'],['ho','foe']]){const i=hand.filter(k=>k.startsWith(p)).map(k=>+k.slice(2)).sort((x,y)=>y-x);if(i.length){i.forEach(j=>B[p].splice(j,1));add({a,s,q:i.length})}}}
+  else{const n={};hand.forEach(k=>{const t=B[k.slice(0,2)][+k.slice(2)];n[t]=(n[t]||0)+1});for(const t in n){add({a,t,q:n[t]});for(let i=0;i<n[t];i++)B.hm.push(t)}}
+ }else{
+  const units=keys.filter(k=>k[0]!='h');if(!units.length)return warn('Select a card on the board first.');
+  for(const side of['m','o']){
+   const ids=units.filter(k=>k[0]==side).map(k=>+k.slice(1));if(!ids.length)continue;
+   const cards=ids.map(i=>B[side][i]),f={a,s:side=='o'?'foe':ids.length==1&&ids[0]==0?'self':'own',q:ids.length==6?'all':ids.length,v:amount(a)};
+   if(a=='cure'){const st=cards.map(c=>c.st).find(x=>x);if(!st)return warn('Select a card with a status to cure.');f.st=st}
+   if(a=='retype')f.t=B.newType;
+   cards.forEach(c=>{if(a=='retype')c.tag='🎨 '+B.newType;if(BOARD.includes(a))c.tag=PICK[a];if(a in STAT)c.st=a;if(a=='cure')c.st=null;if(a=='dmg')c.hp=Math.max(0,c.hp-f.v);if(a=='heal')c.hp=Math.min(180,c.hp+f.v);if(a=='energy')c.en+=f.v;if(a=='unenergy')c.en=Math.max(0,c.en-f.v);if(a=='untool')c.tool=false});
+   if(a=='active'){const i=ids[0];[B[side][0],B[side][i]]=[B[side][i],B[side][0]]}
+   add(f);
+  }
+ }
+ B.sel.clear();drawSim();
+}
+const PICK={dmg:'⚔️ Damage',heal:'❤️ Heal',burn:'🔥 Burn',poison:'☠️ Poison',sleep:'💤 Sleep',paraly:'⚡ Paralyse',confus:'💫 Confuse',cure:'🧼 Cure',energy:'🔋 Give energy',unenergy:'🪫 Take energy',untool:'🎽 Remove item',active:'🔁 Switch in',draw:'🃏 Draw',search:'🔍 Search deck',recover:'♻️ Take from discard',drop:'🗑️ Discard cards',stadium:'🏟️ Remove Arena'};
+const chips=(list,cur,path)=>Object.entries(list).map(([k,l])=>`<button class="${String(cur)==k?'on':''}" onclick="set('${path}','${k}')">${l}</button>`).join('');
+function set(path,v){const [a,b]=path.split('.'),val=v!==''&&!isNaN(v)?+v:v;if(b)B[a][b]=val;else B[a]=val;
+ if(a=='act'){B.sel.clear();B.amt=TENS.includes(v)?20:NUM.includes(v)&&v!='cost'?3:1;B.who='me';B.note=''}drawSim()}
+function step(d){const big=TENS.includes(B.act);B.amt=Math.max(big?10:1,Math.min(CAP[B.kind]?.[B.act]||(big?200:10),B.amt+d*(big?10:1)));drawSim()}
+function addStep(){const n=B.steps.length,a=B.act,max=ROWS[B.kind]+B.steps.filter(f=>RIDER.includes(f.a)).length+(RIDER.includes(a)?1:0);B.note='';
+ if(CAP[B.kind]){if(n>=max){B.note='This card is full. Remove a step first.';return drawSim()}B.amt=Math.min(B.amt,CAP[B.kind][a]||10);B.en=Math.min(B.en,CAP[B.kind].energy)}
+ if(simFor===1&&isUlt()){const no=ultBlocks(a);if(no){B.note=no;return drawSim()}}
+ if(isTag()&&typeof simFor=='number'){const no=simFor===0&&[...B.sel].some(k=>k[0]=='o'||k.startsWith('ho'))?'A buff can only help your side.':simFor===1&&n>=2?'The Mega attack has exactly 2 effects. Remove one first.':'';if(no){B.note=no;return drawSim()}}
+ if(a=='mod')addMod();else if(a in MORE&&!BOARD.includes(a)&&a!='retype')B.steps.push({a,v:a=='maxbench'&&![3,4,6,8].includes(B.amt)?(B.who=='foe'?4:6):B.amt,who:B.who,t:B.kindPick});else cmd(a);
+ if(isTag()&&simFor===1)B.steps.length=Math.min(B.steps.length,2);
+ if(CAP[B.kind]){B.steps.length=Math.min(B.steps.length,max);B.steps.forEach(f=>{if(f.s=='self')f.s='own'})}if(B.steps.length>n){B.act='';drawSim()}}
+function unstep(i){B.steps.splice(i,1);drawSim()}
+function drawSim(){
+ if(simFor===0&&isUlt())return drawNeg();
+ if(passive(B.kind))return drawPassive();
+ const a=B.act,num=(label)=>`<p>${label} <button onclick="step(-1)">−</button> <b class="num">${B.amt}</b> <button onclick="step(1)">+</button></p>`;
+ const cls=k=>B.sel.has(k)?'sel':'';
+ const unitT=(s,i)=>{const c=B[s][i];return `<div class="mini ${cls(s+i)}" data-k="${s+i}" style="--c:${s=='m'?'#3d9be9':'#ef5b3c'}" onclick="pick('${s+i}')"><div class="head"><b>${s=='m'&&!i&&simFor!='sup'?'This card':i?'Bench':'Active'}</b><b>${c.hp}</b></div><div class="art">${s=='m'&&!i?'⭐':'👤'}</div><div>${c.tag?c.tag+'<br>':''}🔋${c.en} ${c.tool?'🎽':''}</div>${c.st?`<div class="status">${STAT[c.st]}</div>`:''}</div>`};
+ const line=(s,title)=>`<b>${title}</b><div class="line">${[0,1,2,3,4,5].map(i=>unitT(s,i)).join('')}</div>`;
+ const hand=(p,title)=>`<b>${title}</b><div class="row">${B[p].slice(0,7).map((t,i)=>`<button class="${cls(p+i)}" data-k="${p+i}" onclick="pick('${p+i}')">${KINDS[t]}</button>`).join('')}</div>`;
+ let body='';
+ if(a=='mod')body=`<p>The attack's damage ${chips({1:'goes up',[-1]:'goes down'},B.mod.sign,'mod.sign')}</p><p>by <input type="number" step="10" value="${B.mod.v}" onchange="B.mod.v=+this.value" style="width:70px"></p><p>for each ${chips(PER,B.mod.per,'mod.per')}</p>${B.mod.per=='heads'||B.mod.per=='tails'?`<p>Coins ${chips({1:1,2:2,3:3,4:4,5:5,0:'until tails'},B.mod.n,'mod.n')}</p>`:''}`;
+ else if(a){
+  if(a=='maxbench')body+=`<p>Whose? ${chips({me:'yours',foe:"opponent's"},B.who,'who')}</p><p>Bench size ${chips(B.who=='foe'?{3:3,4:4}:{6:6,8:8},B.amt,'amt')}</p>`;
+  if(a=='peek')body+=num('How many to discard?')+`<p>Which cards? ${chips(PEEK,B.kindPick,'kindPick')}</p>`;
+  if(a=='retype')body+=`<p>New type ${chips(Object.fromEntries(Object.keys(T).map(t=>[t,t])),B.newType,'newType')}</p>`;
+  if(TENS.includes(a))body+=num('How much?');if(NUM.includes(a))body+=num('How many?');if(a=='shuffle')body+=`<p>Who? ${chips(WHO,B.who,'who')}</p>`;
+  if(a=='energy'||a=='unenergy')body+=`<p>How many energy? ${chips(Object.fromEntries([1,2,3,4,5].slice(0,CAP[B.kind]?.energy||5).map(v=>[v,v])),B.en,'en')}</p>`;
+  body+=`<p>When? ${chips({'':'Every time',heads:'On heads',tails:'On tails'},B.coin.face,'coin.face')}</p>${B.coin.face?`<p>Coins ${chips({1:1,2:2,3:3,4:4,5:5,0:'until tails'},B.coin.n,'coin.n')}</p><small>Amounts are multiplied by the number of ${B.coin.face}.</small>`:''}`;
+  if(['search','recover','drop'].includes(a))body+=(a=='drop'?hand('ho',"Tap cards in the opponent's hand"):'')+hand('hm',a=='drop'?'or in your hand':'Which kind of card?');
+  else if(a!='draw'&&a!='stadium'&&!(a in MORE&&!BOARD.includes(a)&&a!='retype'))body+=`<p><strong>Tap who it happens to</strong></p>`+line('o','Opponent')+line('m','You');
+ }
+ $('sim').innerHTML=`<div class="wiz"><h2>${simFor=='ab'?'Build your ability':simFor=='sup'?'Build your '+KIND[B.kind]:'Build attack '+(simFor+1)}</h2>
+ <div class="steps">${B.steps.map((f,i)=>`<div>${i+1}. ${say1(f)} <button onclick="unstep(${i})">✕</button></div>`).join('')||'Nothing added yet.'}</div>
+ <h3>1. Pick what happens</h3><div class="grid">${chips(Object.fromEntries(Object.entries({...(typeof simFor=='number'?{mod:'📈 Change damage'}:{}),...PICK,...MORE}).filter(([k])=>k!='rest'&&!(isTag()&&simFor===0&&!BUFFS.includes(k))&&!(isTag()&&simFor===1&&k=='mod')&&(k!='powerup'||isTag())&&(simFor===1&&isUlt()?!['cost','behind','candy','devolve','scoop'].includes(k):!(k in ULTFX)))),a,'act')}</div>
+ ${a?`<h3>2. Set it up</h3>${body}<div id="warn">${B.note}</div><button class="go wide" onclick="addStep()">Add this step</button>`:''}
+ <hr>${simFor=='ab'?`<p>Ability happens: ${chips({use:WHEN.use,enter:WHEN.enter,hit:WHEN.hit,ko:WHEN.ko,end:WHEN.end},B.trig,'trig')}</p>`:''}
+ <button onclick="$('sim').style.display='none'">Cancel</button><button class="end" onclick="finish()">Done, save ${B.steps.length} step(s)</button></div>`;
+}
+function popup(h){$('coinbox').innerHTML+=h;$('coins').style.display='flex'}
+function closeCoins(){$('coinbox').innerHTML='';$('coins').style.display='none'}
+function addMod(){const m=B.mod;B.steps.push({a:'mod',...m,v:Math.max(10,Math.min(200,Math.ceil(m.v/10)*10))});drawSim()}
+function finish(){
+ if(!B.steps.length){B.note='Add at least one step first.';if(!B.act)alert(B.note);else $('warn').textContent=B.note;return}
+ if(simFor==='sup'){supRec=B.steps;supKind=B.kind;$('ex').textContent=desc({sk:B.kind,fx:B.steps,steps:passive(B.kind)?undefined:B.steps});$('sim').style.display='none';return preview()}
+ if(simFor!=='ab'){atkRec[simFor]=B.steps;$('e'+simFor).textContent=B.steps.map(say1).join(', then ');$('sim').style.display='none';return preview()}
+ recorded={trig:B.trig,steps:B.steps,text:WHEN[B.trig]+': '+B.steps.map(say1).join(', then ')};
+ $('fa').value=$('ex').textContent=recorded.text;abLock();$('sim').style.display='none';preview();
+}
+/* playing a commanded ability in a match */
+function flip(n){const r=[];if(n)for(let i=0;i<n;i++)r.push(Math.random()<.5?'heads':'tails');else do r.push(Math.random()<.5?'heads':'tails');while(r.at(-1)=='heads');say('🪙 '+r.join(', '));popup(`<p>${r.map(x=>`<span class="coinface ${x}">${x=='heads'?'H':'T'}</span>`).join('')}<br>${r.filter(x=>x=='heads').length} heads, ${r.filter(x=>x=='tails').length} tails</p>`);return r}
+function boosted(x,i){
+ let d=x.c.atk[i][1];
+ for(const f of x.c.atk[i][2]||[]){if(f.a!='mod')continue;
+  const times=f.per=='used'?x.uses?.[i]||0:f.per=='low'?x.dmg/10:f.per=='high'?(maxHp(x)-x.dmg)/10:(FLIPS[f.n]||=flip(f.n)).filter(r=>r==f.per).length;
+  d+=f.sign*f.v*Math.floor(times)}
+ return Math.max(0,Math.min(x.c.apex?300:x.c.atk[i][3]?250:200,d));
+}
+function doStep(f,x,s){
+ if(f.a=='mod'||RIDER.includes(f.a))return;
+ if(f.coin){const hits=(FLIPS[f.coin.n]||=flip(f.coin.n)).filter(r=>r==f.coin.face).length;popup(`<p>${say0(f)}: ${hits?'×'+hits:'did not happen'}</p>`);if(!hits)return;
+  f={...f,coin:null,v:f.v*hits,q:['search','recover','drop'].includes(f.a)?f.q*hits:f.q}}
+ const o=foe(s),a=f.a;
+ if(a=='rest'||a in ULTFX&&a!='retype')return doUlt(f,x,s);
+ if(a in MORE&&!BOARD.includes(a))return doMore(f,s);
+ 
+ if(a=='draw')return draw(s,f.v);
+ if(a=='stadium'){G.arena=null;return}
+ if(a=='search'||a=='recover'){const from=a=='search'?s.deck:s.disc;for(let i=0;i<f.q;i++){const j=from.findIndex(c=>(c.k=='s'?c.sk:c.k)==f.t);if(j>=0)s.hand.push(...from.splice(j,1))}if(a=='search')shuffle(s.deck);return}
+ if(a=='drop'){const p=f.s=='foe'?o:s;for(let i=0;i<f.q&&p.hand.length;i++)p.disc.push(...p.hand.splice(Math.random()*p.hand.length|0,1));return}
+ const p=f.s=='foe'?o:s,job={f,s,p,x,left:f.q,atk:ATK};
+ if(f.s=='self')return mine(s).includes(x)&&apply(x,job);
+ if(f.q=='all')return cands(job).forEach(y=>apply(y,job));
+ job.done=[];
+ if(s===G.me){G.queue.push(job);return}
+ cands(job).sort((a,b)=>f.s=='foe'?(maxHp(a)-a.dmg)-(maxHp(b)-b.dmg):b.dmg-a.dmg).slice(0,f.q).forEach(y=>apply(y,job));
+}
+function cands({f,s,p,done}){if(f.a=='peek')return p.hand.filter(c=>match(c,f.t));return mine(p).filter(y=>y.dmg<maxHp(y)&&!(s&&s!==p&&radiant(y))&&(f.a!='heal'||healable(y))&&(!f.bench||y!==p.act)&&!done?.includes(y)&&(f.a!='cure'||y.st&&(!f.st||y.st==f.st))&&(f.a!='heal'||y.dmg)&&(f.a!='unenergy'||y.en.length)&&(f.a!='untool'||y.tool)&&(f.a!='active'||y!==p.act)&&(f.a!='candy'||later(y,p))&&(f.a!='devolve'||y.under?.length)&&(f.a!='scoop'||mine(p).length>1)&&(f.a!='moveDmg'||y.dmg)&&(f.a!='moveEn'||y.en.length&&mine(p).length>1))}
+function apply(y,{f,s,p,x,atk,done}){
+ if(atk&&done&&f.a=='dmg'&&p!==s){y.dmg+=f.v;return}
+ const a=f.a;
+ if(a=='peek')return p.disc.push(...p.hand.splice(p.hand.indexOf(y),1));
+ if(a=='retype')y.c={...y.c,type:f.t,orig:y.c.orig||y.c};
+ applyMore(y,a,f,s,p);
+ if(a in STAT)y.st=a;if(a=='cure')y.st=null;if(a=='dmg')y.dmg+=f.v;if(a=='heal')y.dmg=Math.max(0,y.dmg-f.v);
+ if(a=='energy')for(let i=0;i<f.v;i++){let j=s.deck.findIndex(c=>c.k=='e'&&c.type==y.c.type);if(j<0)j=s.deck.findIndex(c=>c.k=='e');if(j>=0)y.en.push(s.deck.splice(j,1)[0].type)}
+ if(a=='unenergy')for(let i=0;i<f.v&&y.en.length;i++)p.disc.push(eCard(y.en.pop()));
+ if(a=='untool'){p.disc.push(y.tool);y.tool=null}
+ if(a=='active'&&p.act){p.bench[p.bench.indexOf(y)]=p.act;p.act.st=null;p.act=y}
+}
+const job=()=>{while(G.queue[0]&&!cands(G.queue[0]).length)G.queue.shift();return G.queue[0]};
+const none=p=>(p===G.me?'You have':'Opponent has')+' no attackers in play';
+/* Ultimates */
+const isUlt=()=>$('fs')?.value=='4',isApex=()=>$('fs')?.value=='5';
+/* Apex: the harder it hits, the less HP it has */
+function apexHP(){if(isApex())$('fh').innerHTML=`<option>${420-+$('d0').value}</option>`}
+function apexSetup(){$('fr').innerHTML=[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('');$('d0').innerHTML=Array.from({length:19},(_,i)=>`<option>${120+i*10}</option>`).join('');$('a0').placeholder='Apex attack name';$('a1').placeholder='Apex cards have one attack';$('fa').value=$('an').value=$('ex').textContent='';apexHP()}
+const NEG={self:'💥 Hurt itself',bench:'🩸 Hurt your bench',energy:'🪫 Lose its energy',burn:'🔥 Burn itself',poison:'☠️ Poison itself',sleep:'💤 Fall asleep',confus:'💫 Confuse itself',drop:'🗑️ Discard from hand',rest:'⏳ No attack next turn'};
+const ULTFX={recall:'👋 Take your bench and items back',peek:'👁️ See hand, discard',maxbench:'🪑 Change bench size',retype:'🎨 Change type'};
+const PEEK={any:'any card',a:'attackers',e:'energy',G:'Gadgets',M:'Mentors',A:'Accessories',R:'Arenas',...Object.fromEntries(Object.keys(T).map(t=>[t,t+' cards'])),lv1:'level 1',lv2:'level 2',lv3:'level 3',lv4:'Ultimates'};
+const match=(c,t)=>t=='any'||c.k==t||c.sk==t||c.type==t||'lv'+c.stage==t;
+const HARM=['dmg','burn','poison','sleep','paraly','confus','unenergy','untool','drop','candy','devolve','scoop','cost','behind'];
+Object.assign(MORE,{rest:'rest',powerup:'💪 Power up next turn'},ULTFX);
+function negStep(a,v){return a=='self'?{a:'dmg',s:'self',v,q:1}:a=='bench'?{a:'dmg',s:'own',v,q:'all',bench:true}:a=='energy'?{a:'unenergy',s:'self',v:9,q:1}:a=='drop'?{a:'drop',s:'own',q:v}:a=='rest'?{a:'rest'}:{a,s:'self',q:1,v:1}}
+function sayUlt(f){return f.a=='rest'?"This card can't attack next turn":f.a=='recall'?'Return your benched cards, their energy and items to your hand':f.a=='peek'?`See the opponent's hand and discard up to ${f.v} of ${PEEK[f.t]}`:f.a=='maxbench'?`${f.who=='foe'?"Opponent's":'Your'} bench size becomes ${f.v}`:f.a=='retype'?`Change ${f.q=='all'?'all':f.q} of ${f.s=='foe'?"the opponent's cards":'your cards'} to ${f.t}`:''}
+function doUlt(f,x,s){
+ const o=foe(s);
+ if(f.a=='rest')x.rest=G.turn+2;
+ if(f.a=='recall')s.bench.splice(0).forEach(y=>s.hand.push(y.c.orig||y.c,...(y.under||[]),...y.en.map(eCard),...(y.tool?[y.tool]:[])));
+ if(f.a=='maxbench')G.bmax[(f.who=='foe'?o:s).name]=f.v;
+ if(f.a=='peek'){const j={f,s,p:o,left:f.v};if(s===G.me)G.queue.push(j);else cands(j).slice(0,f.v).forEach(c=>apply(c,j))}
+}
+function tapPeek(i){const j=job();if(!j||j.f.a!='peek')return;const c=j.p.hand[i];if(!cands(j).includes(c))return;apply(c,j);if(!--j.left)G.queue.shift();after()}
+function skipPick(){G.queue.shift();after()}
+function after(){sweep();if(G.pending&&!G.over&&!job()){G.pending=false;return end()}render()}
+/* the board for an Ultimate card's first attack: it must cost you something */
+function drawNeg(){
+ const a=B.act,has=k=>B.steps.some(f=>f.neg==k)||a==k;
+ const tile=i=>`<div class="mini ${(!i&&(has('self')||has('energy')||has('burn')||has('poison')||has('sleep')||has('confus')||has('rest')))||(i&&has('bench'))?'target':''}" style="--c:#57466b"><div class="head"><b>${i?'Bench':'This card'}</b><b>${180-(has(i?'bench':'self')?B.amt:0)}</b></div><div class="art">${i?'👤':'⭐'}</div><div>🔋${!i&&has('energy')?0:5}</div></div>`;
+ $('sim').innerHTML=`<div class="wiz"><h2>First attack: pick its drawback</h2><div class="steps">${B.steps.map((f,i)=>`<div>${i+1}. ${say1(f)} <button onclick="unstep(${i})">✕</button></div>`).join('')||'It needs at least one drawback.'}</div>
+ <div class="grid">${chips(NEG,a,'act')}</div>${a=='self'||a=='bench'?`<p>Damage <button onclick="step(-1)">−</button> <b class="num">${B.amt}</b> <button onclick="step(1)">+</button></p>`:''}${a=='drop'?`<p>Cards ${chips({1:1,2:2,3:3},B.amt,'amt')}</p>`:''}${a?'<button class="go wide" onclick="addNeg()">Add this drawback</button>':''}
+ <div class="line">${[0,1,2,3,4,5].map(tile).join('')}</div><div id="warn">${B.note}</div><button onclick="$('sim').style.display='none'">Cancel</button><button class="end" onclick="finish()">Done</button></div>`;
+}
+function addNeg(){const a=B.act,v=a=='self'||a=='bench'?Math.max(10,B.amt):Math.min(3,B.amt);B.steps.push({...negStep(a,v),neg:a});B.act='';drawSim()}
+function ultBlocks(a){
+ const k=[...B.sel];
+ if(a=='mod'&&B.mod.sign<0)return 'An Ultimate cannot lower its own damage.';
+ if(a=='drop'&&k.some(x=>x.startsWith('hm')))return 'An Ultimate cannot make you discard.';
+ if(HARM.includes(a)&&k.some(x=>x[0]=='m'))return 'An Ultimate cannot hurt or penalise your side.';
+ if(a=='dmg'&&k.some(x=>/^o[1-5]$/.test(x)))return 'An Ultimate cannot hurt benched cards.';
+ if(a=='shuffle'&&B.who!='foe')return 'Choose the opponent: an Ultimate cannot shuffle your hand.';
+ return '';
+}
+/* card upgrades */
+const UP={'':'None',radiant:'Radiant',crystal:'Crystalized',shiny:'Shiny',dual:'Duality'};
+const UPRULE={'':'',radiant:'Immune to the opponent\'s effects and to statuses. Only 1 Radiant card per deck.',crystal:'Takes 10 less attack damage. Placing it ends your turn.',shiny:'Ignores Arena effects on itself (bench size still applies).',dual:'Has the weaknesses and resistances of both types, and can use either energy.'};
+const upClass=c=>(c.apex?'apex ':'')+(c.tag?'up-dual':c.up?'up-'+c.up:''),upStyle=c=>two(c)?`;--c2:${T[c.sec][0]}`:'';
+const radiant=y=>y.c.up=='radiant',shiny=x=>x.c.up=='shiny';
+const healable=y=>shiny(y)||!gv(G.arena,'noheal');
+const hasRadiant=d=>Object.keys(d).some(i=>find(i)?.up=='radiant');
+function upPick(){const u=isUlt()||isTag()?'':$('fu').value;$('upRow').hidden=isUlt()||isTag();$('t2Row').hidden=!isTag();$('f2').hidden=u!='dual';$('upr').textContent=UPRULE[u]}
+/* rarity, editing and special designs */
+const RAR=['Common','Uncommon','Rare','Epic'],RARI=['●','◆','★','💎'];
+const SPEC={full:'Alt art',gold:'Golden',inverted:'Inverted',sliced:'Sliced',rainbow:'Rainbow',hyper:'Hyper Rare',mega:'Mega Hyper Rare',ace:'ACE SPEC'};
+const rarity=c=>c.apex||c.ult||c.tag?3:c.rar||0;
+const specClass=c=>c.special=='sliced'?'sp-full sp-sliced':c.special?'sp-'+c.special:'';
+const isFull=c=>c.special=='full'||c.special=='sliced'&&c.pic;
+const fullStyle=c=>isFull(c)?`;background:linear-gradient(#0003,transparent 40%,#000b),url(${c.pic}) center/cover`:'';
+let editId=null,alt=null;
+function rarLock(){const f=$('rar');if(!f)return;const top=mk.k=='a'&&(isUlt()||isApex()||isTag());f.disabled=top;if(top)f.value=3}
+function editCard(id){
+ const c=find(id);if(!c)return;view='make';mk={k:c.k};render();editId=id;
+ const set=(i,v)=>{if($(i))$(i).value=v};
+ document.querySelector('.panel select').disabled=true;set('fn',c.n);
+ if(c.k=='a'){
+  set('fs',c.tag?6:c.apex?5:c.ult?4:c.solo?0:c.stage);limits();set('ft',c.type);set('ff',c.from||'');set('fu',c.up||'');set('f2',c.sec||'water');upPick();set('t2',c.sec||'water');
+  const slot=i=>c.ult&&c.ab?1:i;
+  c.atk.forEach((a,i)=>{set('a'+slot(i),a[0]);set('d'+slot(i),a[1])});apexHP();set('fh',c.hp);set('fr',c.rc);
+  c.atk.forEach((a,i)=>{if(a[2]){atkRec[slot(i)]=a[2];$('e'+slot(i)).textContent=a[2].map(say1).join(', then ')}});
+  if(c.ab){set('an',c.ab.n);set('fa',c.ab.text);recorded=c.ab.steps?{trig:c.ab.trig,steps:c.ab.steps,text:c.ab.text}:null;$('ex').textContent=c.ab.steps?c.ab.text:explain(parse(c.ab.text))}
+  abLock();
+ }else{set('fk',c.sk);$('fk').disabled=true;supRows();supKind=c.sk;supRec=c.steps||c.fx;$('ex').textContent=desc(c)}
+ set('rar',rarity(c));rarLock();$('save').textContent='Save changes';
+ if(c.pic){const i=new Image();i.onload=()=>{$('cv').getContext('2d').drawImage(i,0,0,240,140);drawn=true;preview()};i.src=c.pic}
+ preview();window.scrollTo(0,0);
+}
+function copyCard(id){const c=find(id),n={...JSON.parse(JSON.stringify(c,(k,v)=>k=='p'?undefined:v)),id:'c'+Date.now()};
+ for(let i=2;custom.some(o=>o.n===n.n);i++)n.n=c.n.slice(0,15)+' '+i;
+ custom.push(n);save();editCard(n.id);$('msg').textContent='Copied. Change what you like, then save.'}
+/* special copies follow the card they were made from */
+const copyOf=(base,v)=>({...JSON.parse(JSON.stringify(base,(k,x)=>k=='p'?undefined:x)),id:v.id,base:base.id,special:v.special,pic:v.pic||base.pic,parts:v.parts});
+function store(c){
+ if(!editId){custom.push(c);return}
+ const i=custom.findIndex(o=>o.id==editId),old=custom[i];c.id=editId;custom[i]=c;
+ if(old.n!==c.n)custom.forEach(o=>{if(o.from===old.n)o.from=c.n});
+ custom=custom.filter(v=>v.base!=c.id||!(v.special=='full'&&c.apex||v.special=='inverted'&&!c.apex&&!c.tag||v.special=='sliced'&&!c.tag||v.special=='mega'&&!c.apex));
+ custom=custom.map(v=>v.base==c.id?copyOf(c,{id:v.id,special:v.special,pic:v.pic==old.pic?'':v.pic,parts:v.parts}):v);
+ editId=null;
+}
+function specialArt(id){const c=find(id);if(!c)return;alt={base:c,special:c.apex?'inverted':'full',pic:'',parts:{}};showAlt()}
+function editSpecial(id){const v=find(id),base=find(v.base);alt={id,base,special:v.special,parts:{...v.parts},pic:v.pic===base.pic?'':v.pic};showAlt()}
+function copySpecial(id){const n={...find(id),id:'v'+Date.now()};custom.push(n);PK.cards.push(n.id);save();render()}
+function deleteSpecial(id){if(!confirm('Delete this design from every set?'))return;custom=custom.filter(c=>c.id!=id);for(const p of[...packs,PK]){p.cards=p.cards.filter(i=>i!=id);p.covers=p.covers.filter(i=>i!=id)}save();savePacks();render()}
+function closeAlt(){alt=null;$('alt').style.display='none'}
+function altKind(k){alt.special=k;alt.pic='';showAlt()}
+function altUpload(el){
+ const f=el.files[0];if(!f)return;const i=new Image();
+ i.onload=()=>{const full=alt.special=='full',v=document.createElement('canvas'),x=v.getContext('2d');v.width=full?360:240;v.height=full?500:140;
+  const put=k=>x.drawImage(i,(v.width-i.width*k)/2,(v.height-i.height*k)/2,i.width*k,i.height*k),a=v.width/i.width,b=v.height/i.height;
+  x.filter='blur(14px)';put(Math.max(a,b));x.filter='none';put(full?Math.min(a,b):Math.max(a,b));
+  alt.pic=v.toDataURL('image/jpeg',.8);URL.revokeObjectURL(i.src);showAlt()};
+ i.src=URL.createObjectURL(f);
+}
+function showAlt(){
+ const c=alt.base,kinds=Object.entries(SPEC).filter(([k])=>k=='gold'||k=='rainbow'||(k=='hyper'?c.k=='a':k=='mega'?c.apex:k=='ace'?c.k!='a':k=='full'?!c.apex:k=='sliced'?c.tag:c.apex||c.tag));
+ $('alt').style.display='flex';
+ $('alt').innerHTML=`<h2>Special design of ${esc(c.n)}</h2><p>Looks only: it plays exactly like the original.</p><div>${kinds.map(([k,l])=>`<button class="${alt.special==k?'on':''}" onclick="altKind('${k}')">${l}</button>`).join('')}</div>
+ ${alt.special=='sliced'?sliceControls():''}<p ${alt.special=='sliced'?'hidden':''}>${alt.special=='full'?'Upload a full-body picture. It covers the whole card.':'Upload a new picture, or keep the original.'} <input type="file" accept="image/*" onchange="altUpload(this)">${alt.pic&&alt.special!='full'?`<button onclick="alt.pic='';showAlt()">Use original picture</button>`:''}</p>${face(copyOf(c,{id:'preview',special:alt.special,pic:alt.pic}))}<div><button class="go" onclick="saveAlt()">Save design</button><button onclick="closeAlt()">Cancel</button></div>`;
+}
+function saveAlt(){if(alt.special=='sliced'&&!(alt.parts.a&&alt.parts.b&&alt.pic))return alert('Upload both pictures for a sliced card.');if(alt.special=='full'&&!alt.pic)return alert('Upload a picture for a special illustration.');const v=copyOf(alt.base,{id:alt.id||'v'+Date.now(),special:alt.special,pic:alt.pic,parts:alt.special=='sliced'?alt.parts:undefined});
+ if(alt.id)custom[custom.findIndex(c=>c.id==alt.id)]=v;else{custom.push(v);if(PK)PK.cards.push(v.id)}
+ save();closeAlt();render()}
+/* Tag Teams, pack odds and low-lag mode */
+const isTag=()=>$('fs')?.value=='6',two=c=>c.tag||c.up=='dual';
+const BUFFS=['heal','cure','energy','draw','search','until','reuse','nest','shield','powerup'];
+const tagKeys=()=>[0,1].map(i=>[i,i?'mega':'buff']);
+function tagSetup(){
+ $('fh').innerHTML=Array.from({length:11},(_,i)=>`<option ${i==10?'selected':''}>${100+i*10}</option>`).join('');
+ $('fr').innerHTML=[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('');
+ $('d0').innerHTML='<option value="0">0</option>';$('d1').innerHTML=Array.from({length:16},(_,i)=>`<option>${50+i*10}</option>`).join('');
+ $('a0').placeholder='Buff attack name (no damage)';$('a1').placeholder='Mega attack name';$('fa').value=$('an').value=$('ex').textContent=''}
+/* fixed odds per slot; a rarity the set lacks passes its share down, never up to rarer cards */
+const ODDS=[[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[20,55,22,3,0,0,0],[0,0,58,14,7,5,2,1,5,1,7]];
+function shares(cards,slot){
+ const has=t=>cards.some(c=>tier(c)==t),out=Array(11).fill(0);
+ ODDS[slot].forEach((w,t)=>{if(!w)return;let u=t>3&&!has(t)?2:t;while(u>=0&&!has(u))u--;if(u<0){u=t;while(u<10&&!has(u))u++}out[u]+=w});
+ return out;
+}
+const slotCards=(cards,i)=>i<PACKSIZE-1?cards.filter(c=>!c.apex):cards;
+function rollPack(cards){
+ const got=[];
+ for(let i=0;i<PACKSIZE;i++){const pool=slotCards(cards,i),odds=shares(pool,i);let r=Math.random()*odds.reduce((a,b)=>a+b,0),t=0;
+  while(t<10&&r>=odds[t])r-=odds[t++];
+  const same=pool.filter(c=>tier(c)==t),fresh=same.filter(c=>!got.includes(c)),from=fresh.length?fresh:same;got.push(from[Math.random()*from.length|0])}
+ return got;
+}
+const oddsLine=p=>{const o=shares(inSet(p),PACKSIZE-1);return 'Last card: '+o.map((w,t)=>w?`${TIERS[t]} ${w}%`:'').filter(Boolean).join(', ')};
+/* sliced art: two pictures split corner to corner */
+function slice(){
+ const p=alt.parts,c=alt.base;if(!p.a||!p.b)return;
+ const load1=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+ Promise.all([load1(p.a),load1(p.b)]).then(([a,b])=>{
+  const v=document.createElement('canvas'),x=v.getContext('2d'),W=360,H=500;v.width=W;v.height=H;
+  [[p.flip?b:a,[W,0],p.flip?c.sec:c.type,W-64,44],[p.flip?a:b,[0,H],p.flip?c.type:c.sec,64,H-24]].forEach(([img,corner,type,ix,iy])=>{
+   x.save();x.beginPath();x.moveTo(0,0);x.lineTo(...corner);x.lineTo(W,H);x.clip();x.drawImage(img,0,0,W,H);x.font='28px sans-serif';x.textAlign='center';x.fillText(T[type][1],ix,iy);x.restore()});
+  x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(W,H);x.stroke();
+  alt.pic=v.toDataURL('image/jpeg',.8);showAlt()});
+}
+function sliceUpload(el,key){
+ const f=el.files[0];if(!f)return;const i=new Image();
+ i.onload=()=>{const v=document.createElement('canvas'),x=v.getContext('2d'),k=Math.max(360/i.width,500/i.height);v.width=360;v.height=500;x.drawImage(i,(360-i.width*k)/2,(500-i.height*k)/2,i.width*k,i.height*k);alt.parts[key]=v.toDataURL('image/jpeg',.75);URL.revokeObjectURL(i.src);showAlt();slice()};
+ i.src=URL.createObjectURL(f);
+}
+function sliceControls(){const c=alt.base,p=alt.parts;return ['a','b'].map((k,i)=>{const t=i?c.sec:c.type;return `<p>${T[t][1]} ${t} picture ${p[k]?'✔':''} <input type="file" accept="image/*" onchange="sliceUpload(this,'${k}')"></p>`}).join('')+`<p>Top right: <button class="${p.flip?'':'on'}" onclick="alt.parts.flip=false;showAlt();slice()">${c.type}</button><button class="${p.flip?'on':''}" onclick="alt.parts.flip=true;showAlt();slice()">${c.sec}</button> (the other goes bottom left)</p>`}
+let lite=load('cardosL',false);
+function setLite(v){lite=v;try{localStorage.setItem('cardosL',JSON.stringify(v))}catch(e){}document.body.classList.toggle('lite',v);$('lag').textContent='⚡ Low lag: '+(v?'on':'off')}
+/* booster packs */
+let packs=load('cardosP',[]),PK=null,pull=null;
+const TIERS=[...RAR,'Alt art / Sliced','Golden','Inverted','Rainbow','Hyper Rare','Mega Hyper Rare','ACE SPEC'],PACKSIZE=5;
+const tier=c=>c.special?{full:4,sliced:4,gold:5,inverted:6,rainbow:7,hyper:8,mega:9,ace:10}[c.special]:rarity(c);
+const savePacks=()=>{try{localStorage.setItem(K('cardosP'),JSON.stringify(packs))}catch(e){alert('Browser storage is full, so this set will be lost when you close the page.')}};
+const inSet=p=>p.cards.map(find).filter(Boolean);
+function wrap(p,look=find){const pics=p.covers.map(look).filter(Boolean);return `<div class="wrap"><div class="cover n${pics.length}">${pics.length?pics.map(art).join(''):'<div class="art">🎴</div>'}</div><b>${esc(p.name)}</b></div>`}
+function packsView(){
+ if(PK){const list=custom.filter(c=>!c.special),designs=custom.filter(c=>c.special),chosen=inSet(PK);
+  return `<h2>${PK.id?'Edit':'New'} set</h2><input placeholder="Set name" maxlength="24" value="${esc(PK.name)}" oninput="PK.name=this.value"> <button class="go" onclick="savePack()">Save set</button><button onclick="PK=null;render()">Cancel</button>
+  <h3>1. Tap the cards in this set (${chosen.length})</h3><button onclick="PK.cards=[...new Set([...PK.cards,...custom.filter(c=>!c.special).map(c=>c.id)])];render()">Add all</button><div class="row">${list.map(c=>mini(c,`togglePick('${c.id}')`,PK.cards.includes(c.id)?'sel':'dim')).join('')||'Make some cards first.'}</div>
+  <h3>2. Special designs</h3><p>Looks only, and only found in packs.</p><select id="sb">${list.filter(c=>c.k!='e').map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select><button class="on" onclick="specialArt($('sb').value)">✨ Make design</button>
+  <div class="row">${designs.map(c=>`<div>${mini(c,`togglePick('${c.id}')`,PK.cards.includes(c.id)?'sel':'dim')}<br><small>${SPEC[c.special]}</small><br><button onclick="editSpecial('${c.id}')">Edit</button><button onclick="copySpecial('${c.id}')">Copy</button><button onclick="deleteSpecial('${c.id}')">✕</button></div>`).join('')}</div>
+  <h3>3. Tap up to 4 for the pack front (${PK.covers.length}/4)</h3><div class="row">${chosen.map(c=>mini(c,`toggleCover('${c.id}')`,PK.covers.includes(c.id)?'sel':'')).join('')}</div>${wrap(PK)}`}
+ return `<h2>Packs</h2><button class="on" onclick="editPack()">+ New set</button><p>${PACKSIZE} cards per pack. Rarity comes from each card, the first 3 cards are Common or Uncommon, the last is Rare or better, and only the last can be an Apex.</p><div class="row">${packs.map(p=>`<div>${wrap(p)}<br><small style="display:block;max-width:180px">${oddsLine(p)}</small><button class="go" onclick="openPack('${p.id}')">Open</button><button onclick="editPack('${p.id}')">Edit</button><button onclick="delPack('${p.id}')">Delete</button>${sendHtml(p)}</div>`).join('')}</div>${giftsHtml()}`;
+}
+function editPack(id){const p=packs.find(p=>p.id==id);PK=p?{...p,cards:[...p.cards],covers:[...p.covers]}:{id:'',name:'',cards:[],covers:[]};render()}
+function togglePick(id){const i=PK.cards.indexOf(id);if(i<0)PK.cards.push(id);else{PK.cards.splice(i,1);PK.covers=PK.covers.filter(c=>c!=id)}render()}
+function toggleCover(id){const i=PK.covers.indexOf(id);if(i>=0)PK.covers.splice(i,1);else if(PK.covers.length<4)PK.covers.push(id);render()}
+function savePack(){
+ if(!PK.name.trim())return alert('Name your set.');if(!inSet(PK).length)return alert('Add at least one card.');
+ if(!inSet(PK).some(c=>!c.apex))return alert('Add at least one card that is not an Apex.');
+ PK.cards=inSet(PK).map(c=>c.id);if(PK.id)packs[packs.findIndex(p=>p.id==PK.id)]=PK;else{PK.id='p'+Date.now();packs.push(PK)}PK=null;savePacks();render()}
+function delPack(id){packs=packs.filter(p=>p.id!=id);savePacks();render()}
+function openPack(id){const p=packs.find(p=>p.id==id),cards=inSet(p);if(!cards.some(c=>!c.apex))return alert('This set needs at least one card that is not an Apex.');pull={id,name:p.name,cards:rollPack(cards),shown:0};showPull()}
+function flipCard(){pull.shown++;showPull()}
+function closePull(){pull=null;$('pull').style.display='none'}
+function showPull(){
+ const done=pull.shown>=PACKSIZE;
+ $('pull').style.display='flex';
+ $('pull').innerHTML=`<h2>${esc(pull.name)}</h2><div class="pulls">${pull.cards.map((c,i)=>i<pull.shown?`<div class="got t${tier(c)}">${face(c)}<b>${TIERS[tier(c)]}</b></div>`:`<div class="got"><div class="cardback ${i==pull.shown?'next':''}" ${i==pull.shown?'onclick="flipCard()"':''}>?</div></div>`).join('')}</div><p>${done?'':'Tap the glowing card to flip it.'}</p><div>${done?(pull.gift?readBox('inbox',[]).some(g=>g.id==pull.gift)?`<button class="go" onclick="openGift('${pull.gift}')">Open another</button>`:'':`<button class="go" onclick="openPack('${pull.id}')">Open another</button>`):`<button onclick="pull.shown=PACKSIZE;showPull()">Reveal all</button>`}<button onclick="closePull()">Close</button></div>`;
+}
+for(const d of[decks.me,decks.cpu])for(const id in d){const v=find(id);if(v?.special){d[v.base]=Math.min(4,(d[v.base]||0)+d[id]);delete d[id]}}
+async function saveAccountCode(){const f=gaingames.exportAccount();if(!f)return;for(const k in f.data)try{f.data[k]=JSON.stringify(JSON.parse(f.data[k],(n,v)=>typeof v=='string'&&v.startsWith('data:')?'':v))}catch(e){}
+ const t=JSON.stringify(f);let code;
+ if(window.CompressionStream){const u=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));code='Z'+btoa(b)}
+ else code=t;
+ const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;flex-direction:column;gap:8px;padding:20px;color:#fff';
+ d.innerHTML='<b>Copy this code, then paste it on your other device</b><textarea readonly style="flex:1"></textarea><button>📋 Copy code</button><button>Close</button>';
+ const a=d.querySelector('textarea'),[c,x]=d.querySelectorAll('button');a.value=code;x.onclick=()=>d.remove();
+ c.onclick=async()=>{try{await navigator.clipboard.writeText(code);c.textContent='Copied!'}catch(e){a.select();c.textContent=document.execCommand('copy')?'Copied!':'Hold the text and copy it'}};document.body.appendChild(d)}
+async function loadAccountCode(){try{let t=$('gc').value.replace(/\s/g,'');if(t[0]==='Z'){const u=Uint8Array.from(atob(t.slice(1)),c=>c.charCodeAt(0));t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}else t=$('gc').value;
+ if(gaingames.importAccount(JSON.parse(t))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();location.reload()}}catch(e){alert(e.message&&/account|name/i.test(e.message)?e.message:'That code did not work. Make sure you copied all of it.')}}
+const loadBtn=()=>'<p><button onclick="$(\'gf\').click()">📤 Upload account file</button></p><p>📲 Got a code from another device?<br><textarea id="gc" rows="3" placeholder="Paste it here"></textarea><br><button onclick="loadAccountCode()">Load account</button></p>';
+function saveAccountFile(){const f=gaingames.exportAccount();if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download='cardos-'+f.user.username+'.json';document.body.appendChild(a);a.click();a.remove()}
+function loadAccountFile(input){const r=new FileReader();r.onload=()=>{try{if(gaingames.importAccount(JSON.parse(r.result))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();location.reload()}}catch(e){alert(e.name==='QuotaExceededError'?'Not enough browser storage on this device':'Could not load: '+e.message)}input.value=''};if(input.files[0])r.readAsText(input.files[0])}
+/* signing in */
+const gate=()=>`<h1>Cardos</h1><div class="panel" style="max-width:360px"><h2>Sign in</h2><input id="gu" placeholder="Username (3-24 letters)" autocomplete="username"><br><input id="gp" type="password" placeholder="Password (6+ characters)"><br><button class="go" onclick="signIn('login')">Sign in</button><button onclick="signIn('register')">Create account</button><p id="ge"></p>${accountList()}${loadBtn()}<small>${localStorage.getItem('cardos_claimed')?'Each account has its own cards, decks and packs.':'Your current cards, decks and packs will move to the first account you sign in to.'} To move an account, get its code on the old device and paste it here.</small></div>`;
+const accountList=()=>{const all=gaingames.listUsers();return all.length?`<h3>Accounts on this device</h3>${all.map(u=>`<button data-u="${esc(u.username)}" onclick="$('gu').value=this.dataset.u;$('gp').focus()">👤 ${esc(u.username)}</button>`).join('')}<br>`:''};
+async function signIn(how){try{await gaingames[how]($('gu').value,$('gp').value);location.reload()}catch(e){$('ge').textContent=e.message}}
+function logOut(){gaingames.signOut();location.reload()}
+/* gifting packs */
+const readBox=(k,d,uid=ME.id)=>{try{return JSON.parse(localStorage.getItem(keyFor(uid,k)))||d}catch(e){return d}};
+const writeBox=(k,v,uid=ME.id)=>{try{localStorage.setItem(keyFor(uid,k),JSON.stringify(v));return true}catch(e){alert('Browser storage is full. Delete some cards or unopened gifts.');return false}};
+const amountOf=id=>Math.max(1,Math.min(100,Math.floor(+$('amt'+id).value)||1));
+function makeGift(id){const p=packs.find(p=>p.id==id),cards=inSet(p);if(!cards.some(c=>!c.apex)){alert('This set needs a card that is not an Apex.');return null}
+ return{cardosGift:1,id:'g'+Date.now(),from:ME.username,name:p.name,covers:p.covers,cards:JSON.parse(JSON.stringify(cards,(k,v)=>k=='p'?undefined:v)),left:amountOf(id)}}
+function sendGift(id){const to=+$('to'+id).value,g=makeGift(id);if(!g||!to)return;if(writeBox('inbox',[...readBox('inbox',[],to),g],to))alert(`Sent ${g.left} pack(s) to ${gaingames.listUsers().find(u=>u.id==to).username}.`)}
+function saveGiftFile(id){const g=makeGift(id);if(!g)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:'application/json'}));a.download=`cardos-gift-${g.name.replace(/\W+/g,'-')}.json`;a.click()}
+/* a gift file comes from someone else, so strip anything that could act as page code */
+function clean(v,k){
+ if(typeof v=='string')return k=='pic'||k=='a'&&v.startsWith('data:')||k=='b'&&v.startsWith('data:')?(/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]*$/.test(v)?v:''):v.replace(/'/g,'’').replace(/[<>"`\\]/g,'');
+ if(Array.isArray(v))return v.map(x=>clean(x,k));
+ if(v&&typeof v=='object')return Object.fromEntries(Object.entries(v).filter(([n])=>/^\w+$/.test(n)&&n!='p').map(([n,x])=>[n,clean(x,n)]));
+ return v;
+}
+function loadGiftFile(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addGift(r.result);r.readAsText(f)}
+function addGift(text){try{const g=clean(JSON.parse(text));
+  if(!g.cardosGift||!g.cards.length||!g.cards.every(c=>/^\w+$/.test(c.id)&&(c.k=='a'?T[c.type]&&Array.isArray(c.atk):c.k=='s'&&KIND[c.sk]))||!g.cards.some(c=>!c.apex))throw 0;
+  g.left=Math.max(1,Math.min(100,g.left|0));g.covers=g.covers||[];const box=readBox('inbox',[]);if(box.some(x=>x.id==g.id))return alert('You already added that gift.');
+  if(writeBox('inbox',[...box,g])){render();return true}}catch(e){alert('That is not a Cardos gift.')}}
+/* online gifts: parked on the free ntfy.sh relay, picked up with a 6 character code */
+const RELAY='https://ntfy.sh/',PID=c=>'cardosgift-'+c;
+/* try one upload; if refused, send it as small text messages instead */
+async function relaySend(topic,body){let why;
+ try{const r=await fetch(RELAY+topic+'?filename=gift.txt',{method:'PUT',body});if(r.ok)return;why=r.status}catch(e){why=e}
+ const u=new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));
+ const t=btoa(b),n=Math.ceil(t.length/3800);if(n>40)throw new Error('gift pictures are too big, use Save gift file');
+ for(let i=0;i<n;i++){const r=await fetch(RELAY+topic,{method:'POST',body:i+'|'+n+'|'+t.slice(i*3800,(i+1)*3800)});if(!r.ok)throw r.status}}
+async function relayJoin(list){const got=[];let n=0;for(const x of list){const p=(x.message||'').split('|');if(p.length===3){n=+p[1];got[+p[0]]=p[2]}}
+ if(!n||got.filter(Boolean).length!==n)return null;const u=Uint8Array.from(atob(got.join('')),c=>c.charCodeAt(0));return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function onlineGift(id){const g=makeGift(id);if(!g)return;const body=JSON.stringify(g);
+  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(n=>abc[n%32]).join('');
+ try{await relaySend(PID(code),body)}catch(e){return alert('Could not send. Reason: '+(e.message||'error '+e)+(e.message&&/fetch|load|network/i.test(e.message)?'. The connection to ntfy.sh is blocked: open the downloaded file in Chrome or Safari, or try other wifi.':''))}
+ const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center';
+ d.innerHTML='<p>Gift sent! Your friend types this code:</p><b style="font-size:44px;letter-spacing:6px">'+code+'</b><p>Works for about 3 hours. You can close this.</p><button>Close</button>';
+ d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
+async function getOnlineGift(){const code=$('oc').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(code))return alert('Type the 6 character code.');
+ try{const r=await fetch(RELAY+PID(code)+'/json?poll=1');if(!r.ok)throw r.status;
+  const m=(await r.text()).trim().split('\n').filter(Boolean).map(x=>JSON.parse(x));const all=m,a=all.find(x=>x.attachment);
+  if(!a){const t=await relayJoin(all);if(!t)return alert('No gift under that code. Check it, or it expired.');if(addGift(t))alert('🎁 Gift received!');return}
+  if(!a.attachment.url.startsWith(RELAY))throw 'bad link';
+  const f=await fetch(a.attachment.url);if(!f.ok)throw f.status;if(addGift(await f.text()))alert('🎁 Gift received!')}
+ catch(e){alert('Could not get it ('+(e.message||'error '+e)+').')}}
+function openGift(gid){
+ const box=readBox('inbox',[]),g=box.find(x=>x.id==gid);if(!g||g.left<1)return;
+ const got=rollPack(g.cards),binder=readBox('cardosB',{});
+ for(const c of got){const e=binder[c.id]||={n:0};e.n++;if(c.special)e.c=c;else if(!custom.some(o=>o.id==c.id))custom.push(c)}
+ g.left--;if(!writeBox('cardosB',binder))return;writeBox('inbox',box.filter(x=>x.left>0));save();
+ pull={gift:gid,name:g.name,cards:got,shown:0};showPull();render();
+}
+function giftsHtml(){
+ const box=readBox('inbox',[]),binder=Object.entries(readBox('cardosB',{}));
+ return `<h2>Gifts for you</h2><div class="row">${box.map(g=>`<div>${wrap(g,id=>g.cards.find(c=>c.id==id))}<small style="display:block">From ${esc(g.from)}: ${g.left} left</small><button class="go" onclick="openGift('${g.id}')">Open one</button></div>`).join('')||'No gifts yet.'}</div><p>🎁 Got a gift code? <input id="oc" maxlength="6" style="width:110px;text-transform:uppercase"> <button class="go" onclick="getOnlineGift()">Get gift</button></p><p>Open a gift file from a friend: <input type="file" accept=".json" onchange="loadGiftFile(this)"></p>
+ <h3>Cards you’ve pulled from gifts</h3><div class="row">${binder.map(([id,e])=>{const c=e.c||find(id);return c?`<div>${mini(c,'',' ')}<br><small>×${e.n}${c.special?' '+SPEC[c.special]:''}</small></div>`:''}).join('')||'None yet.'}</div>`;
+}
+function sendHtml(p){
+ const others=gaingames.listUsers().filter(u=>u.id!=ME.id);
+ return `<div style="max-width:200px;margin-top:4px">Packs <input id="amt${p.id}" type="number" min="1" max="100" value="1" style="width:56px"><br>${others.length?`<select id="to${p.id}">${others.map(u=>`<option value="${u.id}">${esc(u.username)}</option>`).join('')}</select><button onclick="sendGift('${p.id}')">Send</button><br>`:''}<button class="go" onclick="onlineGift('${p.id}')">📡 Send with code</button><button onclick="saveGiftFile('${p.id}')">Save gift file</button></div>`;
+}
+
+const shuffle=a=>{for(let i=a.length;i;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const basic=c=>c.k=='a'&&c.stage==1;
+function start(){
+ if([decks.me,decks.cpu].some(d=>Object.entries(d).reduce((n,[i,v])=>n+(find(i)?.up=='radiant'?v:0),0)>1))return alert('A deck can only hold one Radiant card. Remove the extras.');
+ closeCoins();
+ const mine=decks.me,theirs=count(decks.cpu)?decks.cpu:mine;
+ for(const d of[mine,theirs])if(count(d)!=60||!Object.keys(d).some(i=>basic(find(i)))){alert('Each deck needs exactly 60 cards, including a level 1 attacker.');return}
+ const side=(d,name)=>{let deck=Object.entries(d).flatMap(([i,n])=>Array(n).fill(find(i)));do shuffle(deck);while(!deck.slice(-7).some(basic));const hand=deck.splice(-7);return{name,deck,hand,disc:[],prize:deck.splice(-6),bench:[],act:null}};
+ G={me:side(mine,'You'),cpu:side(theirs,'Opponent'),turn:0,boost:0,bmax:{},fx:[],log:[],queue:[],pending:false,over:''};view='game';sel=mode=null;
+ begin(Math.random()<.5?'me':'cpu');
+}
+const foe=s=>s===G.me?G.cpu:G.me,say=m=>G.log.unshift(m),mine=s=>[s.act,...s.bench].filter(Boolean);
+const arena=()=>G.arena?.fx,side=x=>mine(G.me).includes(x)?G.me:G.cpu;
+const ab=x=>x.c.ab?(x.c.ab.p||=x.c.ab.steps?{trig:x.c.ab.trig,fx:x.c.ab.steps.map(f=>({...f,k:'step'}))}:parse(x.c.ab.text)):null;
+const on=(x,s)=>{const p=ab(x);return p&&!(!shiny(x)&&gv(G.arena,'noability'))&&!(p.act&&x!==s.act)&&!(p.bench&&x===s.act)};
+const locked=s=>mine(foe(s)).some(y=>on(y,foe(s))&&ab(y).fx.some(f=>f.k=='lockab'));
+const sum=(x,s,k)=>mine(s).reduce((v,y)=>v+(on(y,s)&&(k=='lockab'||!locked(s))?ab(y).fx.filter(f=>f.k==k&&(y===x||!x||f.w=='all')).reduce((a,f)=>a+f.n,0):0),0);
+const maxHp=x=>x.c.hp+bonus(x,'hp')+(x.c.ab?ab(x).fx.reduce((a,f)=>a+(f.k=='hp'?f.n:0),0):0);
+const eCard=t=>find('e'+t);
+function run(x,s,trig){
+ const p=ab(x);if(!p||p.trig!=trig||!on(x,s)&&trig!='ko'||locked(s)||!shiny(x)&&gv(G.arena,'noability'))return false;
+ if(p.coin&&flip(1)[0]=='tails'){say(x.c.ab.n+': tails');popup('<p>Tails: nothing happens.</p>');return true}
+ say(x.c.n+' used '+x.c.ab.n);FLIPS={};p.fx.forEach(f=>PASS.includes(f.k)||effect(f,x,s));return true;
+}
+function effect(f,x,s){
+ if(f.k=='step')return doStep(f,x,s);
+ const o=foe(s),fits=c=>!f.w||(c.k=='s'?c.sk:c.k)==f.w,here=mine(s).includes(x)?x:s.act;
+ const hurt=mine(s).filter(y=>y.dmg).sort((a,b)=>b.dmg-a.dmg);
+ if(f.k=='heal')(f.w=='all'?hurt:hurt.slice(0,1)).forEach(y=>y.dmg=Math.max(0,y.dmg-f.n));
+ if(f.k=='draw')draw(s,f.n);
+ if(f.k=='search'||f.k=='recover'){const from=f.k=='search'?s.deck:s.disc;for(let i=0;i<f.n;i++){const j=from.findIndex(fits);if(j>=0)s.hand.push(...from.splice(j,1))}if(f.k=='search')shuffle(s.deck)}
+ if(f.k=='attach'&&here){const from={deck:s.deck,hand:s.hand,disc:s.disc}[f.w];for(let i=0;i<f.n;i++){let j=from.findIndex(c=>c.k=='e'&&c.type==here.c.type);if(j<0)j=from.findIndex(c=>c.k=='e');if(j>=0)here.en.push(from.splice(j,1)[0].type)}}
+ if(f.k=='move'&&s.act)for(let i=0;i<f.n;i++){const y=s.bench.find(b=>b.en.length);if(y)s.act.en.push(y.en.pop())}
+ if(f.k=='switch'&&s.bench.length&&s.act){const y=s.bench.shift();s.bench.push(s.act);s.act=y}
+ if(f.k=='gust'&&o.bench.length&&o.act&&!radiant(o.act)){const y=[...o.bench].sort((a,b)=>(maxHp(a)-a.dmg)-(maxHp(b)-b.dmg))[0];o.bench[o.bench.indexOf(y)]=o.act;o.act=y}
+ if(f.k=='dmg')(f.w=='all'?mine(o):f.w=='bench'?o.bench:o.act?[o.act]:[]).filter(y=>!radiant(y)).forEach(y=>y.dmg+=f.n);
+ if(f.k=='status'&&o.act)o.act.st=f.w;
+ if(f.k=='hdrop')for(let i=0;i<f.n&&o.hand.length;i++)o.disc.push(...o.hand.splice(Math.random()*o.hand.length|0,1));
+ if(f.k=='edrop'&&o.act&&!radiant(o.act))for(let i=0;i<f.n&&o.act.en.length;i++)o.disc.push(eCard(o.act.en.pop()));
+}
+function sweep(){
+ let again=true;
+ while(again&&!G.over){again=false;
+  for(const s of[G.me,G.cpu]){mine(s).forEach(y=>{if(bonus(y,'immune')||radiant(y))y.st=null;if(y.dmg>=maxHp(y)&&!y.saved&&bonus(y,'survive')){y.dmg=maxHp(y)-10;y.saved=true}});const x=mine(s).find(y=>y.dmg>=maxHp(y));if(!x)continue;again=true;
+   say(x.c.n+' was knocked out');if(x===s.act)s.act=null;else s.bench.splice(s.bench.indexOf(x),1);
+   run(x,s,'ko');s.disc.push(x.c.orig||x.c,...(x.under||[]),...x.en.map(eCard),...(x.tool?[x.tool]:[]));
+   const o=foe(s);draw(s,bonus(x,'koDraw'));o.hand.push(...o.prize.splice(0,Math.max(0,(x.c.stage>=3||x.c.tag?2:1)+bonus(x,'more')-bonus(x,'fewer')+timed('bounty',o))));
+   if(!o.prize.length)return win(o,'All prize cards taken');
+   if(!mine(s).length)return win(o,none(s));
+   break;
+  }
+ }
+ if(!G.cpu.act&&G.cpu.bench.length)promote(G.cpu);
+}
+function useAb(i){const x=unit(G.me,i);if(G.who!='me'||G.over||x.used||job())return;x.used=true;run(x,G.me,'use');sweep();render()}
+const retreatCost=x=>Math.max(0,x.c.rc-sum(x,side(x),'retreat')-bonus(x,'retreat')-(timed('freeRet',side(x))?9:0));
+const payable=(x,d,a)=>{if(a?.[4]=='buff')return x.en.includes(x.c.type)&&x.en.includes(x.c.sec);const n=Math.max(0,cost(d)-bonus(x,'cheap'));return x.en.length>=n&&(!n||(x.en.includes(x.c.type)||x.en.includes(x.c.orig?.type)||typesOf(x.c).some(t=>x.en.includes(t))))};
+function damage(a,b,d){if(!d)return 0;const s=side(a),o=foe(s);d+=sum(a,s,'boost')+bonus(a,'boost')+(b.c.stage>1?bonus(a,'vsEvo'):0)+(s===G[G.who]?G.boost+(d?timed('powerup',s):0):0)+(typesOf(b.c).some(t=>WEAK[t]==a.c.type)&&!sum(b,o,'noweak')&&!bonus(b,'noweak')&&!timed('nowk',s)?30+bonus(b,'weakUp'):0)-(typesOf(b.c).some(t=>RES[t]==a.c.type)?10:0)-(b.c.up=='crystal'?10:0)-sum(b,o,'reduce')-bonus(b,'reduce')-timed('shield',o);return Math.max(0,d)}
+function draw(s,n){while(n--&&s.deck.length)s.hand.push(s.deck.pop())}
+function begin(k){
+ const s=G[k];G.who=k;G.turn++;G.en=0;G.boost=0;G.moves=0;G.mentor=G.arenaUsed=G.retreated=false;sel=mode=null;
+ if(!s.deck.length)return win(foe(s),s.name+' ran out of cards');
+ mine(s).forEach(x=>x.used=false);draw(s,1+(s.act?bonus(s.act,'draw'):0));say(s.name+': turn '+G.turn);
+ render();if(k=='cpu'&&!G.over){const g=G,t=G.turn;setTimeout(()=>cpu(g,t),800)};
+}
+function win(s,why){G.over=(s===G.me?'You win! ':'You lose. ')+why+'.';render()}
+function end(){
+ const s=G[G.who];if(G.who=='me'&&job())return render();
+ const o=foe(s);if(!mine(s).length&&!(s===G.me&&s.hand.some(basic)))return win(o,none(s));
+ if(G.turn>1&&!mine(o).length)return win(s,none(o));
+ if(!s.act){say('Pick an active attacker first.');return render()}
+ [G.me,G.cpu].forEach(p=>mine(p).forEach(x=>run(x,p,'end')));
+ [G.me,G.cpu].forEach(p=>{const a=p.act;if(!a?.st)return;if(a.st=='poison')a.dmg+=10;if(a.st=='burn')a.dmg+=20;if(a.st=='sleep'&&Math.random()<.5||a.st=='paraly'&&p===s)a.st=null});
+ [G.me,G.cpu].forEach(p=>{mine(p).filter(healable).forEach(y=>y.dmg=Math.max(0,y.dmg-bonus(y,'regen')));if(p.act)p.act.dmg=Math.max(0,p.act.dmg+(shiny(p.act)?0:gv(G.arena,'hurt')))});
+ sweep();if(G.over)return render();
+ begin(G.who=='me'?'cpu':'me');
+}
+function play(s,i,t){const c=s.hand[i],g=G,turn=G.turn;if(!playCard(s,i,t))return false;
+ if(c.up=='crystal'&&g===G&&turn==G.turn&&!G.over){say(c.n+' is Crystalized: the turn ends');if(s===G.me&&job())G.pending=true;else end()}
+ return true}
+function playCard(s,i,t){
+ const c=s.hand[i],o=foe(s);if(c.sk=='G'&&(sum(null,o,'lockitem')||gv(G.arena,'nogadget')||timed('silence',s)))return false;const own=t&&mine(s).includes(t),done=()=>{s.hand.splice(s.hand.indexOf(c),1);say(s.name+' played '+c.n);return true};
+ if(c.k=='a'){
+  if(c.stage==1){if(s.act&&s.bench.length>=benchMax(s))return false;const x={c,dmg:0,en:[],turn:G.turn};s.act?s.bench.push(x):s.act=x;done();run(x,s,'enter');sweep();return true}
+  if(!own||t.c.n!==c.from||t.c.solo||t.c.stage!=(c.ult?1:c.stage-1)||t.turn>=G.turn||G.turn<3)return false;
+  (t.under||=[]).push(t.c);t.c=c;t.turn=G.turn;t.uses=null;t.st=null;done();run(t,s,'enter');sweep();return true;
+ }
+ if(c.k=='e'){if(!own||!t||G.en>=1+sum(null,s,'extra')+bonus(t,'extra')+timed('moreEn',s))return false;t.en.push(c.type);G.en++;return done()}
+ const f=c.fx;
+ if(c.sk=='A'){if(!own||t.tool)return false;t.tool=c;return done()}
+ if(c.sk=='R'){if(G.arenaUsed||G.arena?.n===c.n)return false;G.arena=c;G.arenaUsed=true;return done()}
+ if(c.sk=='M'&&(G.mentor||G.turn==1))return false;
+ if(!usable(c,s))return false;
+ done();s.disc.push(c);if(c.sk=='M')G.mentor=true;
+ useSupport(c,s);sweep();
+ return true;
+}
+function attack(i,k=0){
+ const s=G[G.who],o=foe(s),a=s.act,b=o.act;
+ if(G.over||G.who=='me'&&(job()||G.pending)||G.turn==1||!a||!b||a.st=='sleep'||a.st=='paraly'||!payable(a,a.c.atk[i][1],a.c.atk[i])||a.c.atk[i][3]&&s.ultUsed||a.rest==G.turn)return;
+ let flips={};
+ if(a.st=='confus'&&Math.random()<.5){a.dmg+=30;say(a.c.n+' hurt itself in confusion')}
+ else{if(a.c.atk[i][3])s.ultUsed=true;FLIPS=flips;const d=damage(a,b,boosted(a,i));(a.uses||=[])[i]=(a.uses[i]||0)+1;b.dmg+=d;say(`${a.c.n} used ${a.c.atk[i][0]} for ${d}`);if($('coinbox').innerHTML)popup(`<h3>${s.name}: ${esc(a.c.atk[i][0])}: ${d} damage</h3>`);
+  if(d&&!radiant(a))a.dmg+=bonus(b,'thorns');for(const k of['burn','poison','para'])if(bonus(b,k+'Hit'))a.st=k=='para'?'paraly':k;if(healable(a))a.dmg=Math.max(0,a.dmg-bonus(a,'drain'));const p=ab(b);if(p?.trig=='hit')run(b,o,'hit');
+  FLIPS=flips;ATK=true;(a.c.atk[i][4]=='mega'?[a.c.atk[i][2][k]]:a.c.atk[i][2]||[]).forEach(f=>doStep(f,a,s));ATK=false;}
+ sweep();if(G.over)return render();
+ if(s===G.me&&job()){G.pending=true;return render()}end();
+}
+function promote(s){s.bench.sort((a,b)=>b.en.length-a.en.length||b.c.hp-a.c.hp);s.act=s.bench.shift()}
+/* the opponent takes one visible action at a time */
+const canHit=(x,s)=>x.rest!=G.turn&&x.c.atk.map((a,i)=>[a,i]).filter(([a])=>payable(x,a[1],a)&&!(a[3]&&s.ultUsed)).sort((p,q)=>q[0][1]-p[0][1])[0];
+const stuck=x=>x.st=='sleep'||x.st=='paraly';
+function cpu(g=G,turn=G.turn){
+ if(g!==G||turn!=G.turn||view!='game'||G.over||G.who!='cpu')return;
+ const s=G.cpu,next=(ms=1100)=>{render();setTimeout(()=>cpu(g,turn),ms)};
+ if($('coins').style.display=='flex')return setTimeout(()=>cpu(g,turn),500);
+ if(!s.act&&s.bench.length){promote(s);say('Opponent sent in '+s.act.c.n);return next()}
+ for(const x of mine(s))if(!x.used&&ab(x)?.trig=='use'&&on(x,s)&&!locked(s)){x.used=true;run(x,s,'use');sweep();return next()}
+ const rank=c=>c.up=='crystal'?3:c.k=='a'?0:c.k=='s'?1:2;
+ const need=(x,type)=>(x.c.atk.some(a=>!payable(x,a[1],a))?2:0)+(x.c.type==type?1:0)+(x.c.tag&&x.c.sec==type&&!x.en.includes(type)?3:0)+(x===s.act?.5:0);
+ G.moves=(G.moves||0)+1;
+ if(G.moves<40)for(const i of s.hand.map((c,i)=>i).sort((a,b)=>rank(s.hand[a])-rank(s.hand[b]))){const c=s.hand[i];
+  if(c.up=='crystal'&&s.act&&canHit(s.act,s))continue;
+  if(c.steps?.some(f=>f.a=='active'&&f.s!='foe'||f.a=='scoop'&&f.s!='foe'||f.a=='recall'))continue;
+  if(c.k=='s'&&c.fx.some(f=>f.e=='swap'||f.e=='fresh'&&s.hand.length>3))continue;
+  const targets=c.k=='e'?mine(s).sort((a,b)=>need(b,c.type)-need(a,c.type)):[...mine(s),null];
+  if(targets.some(t=>play(s,i,t)))return next();
+ }
+ const a=s.act;
+ if(a&&!G.retreated&&!stuck(a)&&!canHit(a,s)&&!timed('trap',s)&&!sum(null,G.me,'trap')&&a.en.length>=retreatCost(a)){
+  const j=s.bench.findIndex(y=>canHit(y,s));
+  if(j>=0){a.en.splice(0,retreatCost(a));a.st=null;s.act=s.bench[j];s.bench[j]=a;G.retreated=true;say('Opponent retreated '+a.c.n+' for '+s.act.c.n);return next()}
+ }
+ const best=a&&G.turn>1&&G.me.act&&!stuck(a)&&canHit(a,s);
+ if(best){say('Opponent attacks with '+best[0][0]+'!');render();return setTimeout(()=>{if(g===G&&turn==G.turn&&view=='game'&&!G.over)attack(best[1],Math.random()*2|0)},900)}
+ say(!a?'Opponent has no active card':G.turn==1?'Opponent cannot attack on the first turn':stuck(a)?`Opponent's ${a.c.n} is ${a.st=='sleep'?'asleep':'paralysed'} and cannot attack`:!G.me.act?'Opponent has nothing to attack':a.rest==G.turn?`Opponent's ${a.c.n} has to rest`:`Opponent's ${a.c.n} needs more energy to attack`);
+ render();setTimeout(()=>{if(g===G&&turn==G.turn&&view=='game'&&!G.over)end()},1400);
+}
+
+const unit=(s,i)=>i<0?s.act:s.bench[i];
+function tapHand(i){
+ if(G.who!='me'||G.over||job())return;
+ const c=G.me.hand[i];mode=null;
+ const needs=c.k=='e'||c.sk=='A'||c.stage>1;
+ if(needs)sel=sel===i?null:i;
+ else{sel=null;if(!play(G.me,i,null))say("You can't play that right now.")}
+ render();
+}
+function tapUnit(k,i){
+ if(G.who!='me'||G.over)return;
+ const s=G.me,x=unit(G[k],i),j=job();
+ if(j){if(cands(j).includes(x)){apply(x,j);j.done.push(x);if(!--j.left)G.queue.shift();sweep();if(G.pending&&!G.over&&!job()){G.pending=false;return end()}}return render()}
+ if(sel!==null){if(!play(s,sel,x))say("That card can't be used there.");sel=null}
+ else if(k=='me'&&i>=0){
+  if(!s.act){s.act=s.bench.splice(i,1)[0];mode=null}
+  else if(mode=='retreat'){s.act.en.splice(0,retreatCost(s.act));s.act.st=null;s.bench[i]=s.act;s.act=x;G.retreated=true;mode=null}
+ }
+ render();
+}
+function retreat(){const s=G.me;if(G.retreated||s.act.st=='sleep'||s.act.st=='paraly'||sum(null,G.cpu,'trap')||timed('trap',s)||!s.bench.length||s.act.en.length<retreatCost(s.act))say("You can't retreat: check energy and bench.");else{mode='retreat';say('Tap the benched card to send in.')}render()}
+custom.forEach(c=>{if(!c.pic?.startsWith('data:image/gif'))return;const i=new Image();i.onload=()=>{const v=document.createElement('canvas');v.width=240;v.height=140;const k=Math.max(240/i.width,140/i.height),x=v.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,140);x.drawImage(i,(240-i.width*k)/2,(140-i.height*k)/2,i.width*k,i.height*k);c.pic=v.toDataURL('image/jpeg',.7);save()};i.src=c.pic});
+setLite(lite);
+render();
+</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><button id="xacc" style="position:fixed;left:8px;bottom:8px;z-index:50;display:none" onclick="saveAccountCode()">🔑 Get account code</button><script>if(gaingames.getCurrentUser())document.getElementById("xacc").style.display=document.getElementById("xfile").style.display="block"</script></body></html>
