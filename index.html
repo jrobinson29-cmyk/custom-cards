@@ -109,6 +109,19 @@ body.lite h1{filter:none}body.lite .board{background:#17204a}
 .mini.sp-hyper b,.mini.sp-mega b,.mini.sp-ace b{background:#ffffffd9;border-radius:3px;color:#111}
 body.lite [class*=sp-]:before{opacity:.35}
 @keyframes boom{0%,15%,35%,55%{transform:rotate(-12deg)}25%,45%,65%{transform:rotate(12deg) scale(1.15)}100%{transform:scale(4);opacity:0}}
+#vars{position:fixed;inset:0;z-index:60;background:#0d0820f5;color:#fff;overflow:auto;text-align:center;padding:16px}#vars .row{justify-content:center}
+/* Nightmare: Halloween night */
+.card.sp-nightmare,.mini.sp-nightmare{position:relative;isolation:isolate;color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(#12041f,#3b0f52 55%,#b8470a)!important;border-color:#ff7a00!important;box-shadow:0 0 0 2px #140520,0 0 22px #ff7a00!important}
+.sp-nightmare .art{box-shadow:0 0 0 2px #ff7a00,0 0 16px #ffb52e!important}
+.house{display:block;width:100%;margin-top:4px}
+.ghost{position:absolute;width:44px;right:-6px;top:28%;z-index:4;pointer-events:none;filter:drop-shadow(0 0 8px #bfe9ff);animation:boo 3s ease-in-out infinite alternate}
+.mini .ghost{width:20px;right:-2px;top:20%}
+@keyframes boo{from{translate:0 -6px;rotate:-6deg;opacity:.95}to{translate:-14px 10px;rotate:8deg;opacity:.55}}
+.lit{animation:flicker 1.7s steps(2) infinite}@keyframes flicker{50%{opacity:.55}}
+.card.sp-nightmare .head,.card.sp-nightmare>small,.card.sp-nightmare .abil,.card.sp-nightmare .atk,.card.sp-nightmare .foot,.mini.sp-nightmare .head,.mini.sp-nightmare .tag{background:#12041fcc;border-radius:4px;color:#fff}
+.got.t11{animation:quake .5s 3}@keyframes quake{25%{transform:translate(-6px,3px) rotate(-3deg)}75%{transform:translate(6px,-3px) rotate(3deg)}}
+/* stronger lag reduce */
+body.lite [class*=sp-]:before,body.lite [class*=sp-]:after{display:none!important}body.lite .card{content-visibility:auto;contain-intrinsic-size:210px 320px}body.lite .art{filter:none!important;box-shadow:none!important}body.lite .card:hover,body.lite .mini:hover{transform:none!important}body.lite .got .card{filter:none}
 </style></head><body><div id="app"></div><button id="lag" onclick="setLite(!lite)"></button><div id="sim"></div><div id="alt"></div><div id="pull"></div><div id="coins" onclick="closeCoins()"><div id="coinbox"></div><button>Tap to continue</button></div><div id="zoom" onclick="this.style.display='none'"></div>
 <script>
 /* ===== PASTE YOUR FREE SUPABASE KEYS HERE (setup steps: supabase-setup.sql) ===== */
@@ -463,19 +476,39 @@ const ICON={G:'🧰',M:'🧑‍🏫',A:'🎽',R:'🏟️'},SCOL={G:'#4bb58a',M:'
 const colour=c=>c.type?T[c.type][0]:SCOL[c.sk];
 const orb=t=>`<span class="orb" style="--c:${t?T[t][0]:'#ddd'}">${t?T[t][1]:'★'}</span>`;
 const art=c=>c.pic?`<img class="art" loading="lazy" decoding="async" src="${c.pic}" alt="">`:`<div class="art">${c.type?T[c.type][1]:ICON[c.sk]}</div>`;
+/* Nightmare: a haunted house scene under the card, with a ghost floating by */
+const pumpkin=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2-11L0-17 5-16 2-11z" fill="#3c7a1e"/><ellipse rx="15" ry="12" fill="#ff7a00"/><ellipse rx="7" ry="12" fill="none" stroke="#c24e00"/><path class="lit" d="M-10-4L-3-4-7-9zM10-4L3-4 7-9zM-10 3L-5 5-2 2 0 6 3 2 5 5 10 3Q0 14-10 3z" fill="#ffe45c"/></g>`;
+const HOUSE=`<svg class="house" viewBox="0 0 200 90"><circle cx="164" cy="24" r="17" fill="#ffd27a"/><path d="M128 20q5-5 9 1 4-6 9-1-6 0-9 6-3-6-9-6zM30 14q4-4 7 1 3-5 7-1-5 0-7 5-2-5-7-5z" fill="#050008"/>
+<path d="M0 90V78Q50 66 100 72T200 76V90zM52 74V38H46L62 18 78 38H74V44H84L100 4 116 44H126V38H122L138 22 154 38H148V76z" fill="#0b0312"/>
+<g class="lit" fill="#ffb52e"><path d="M59 44h7v10h-7zM96 32a4 4 0 018 0v8h-8zM86 52h8v10h-8zM106 52h8v10h-8zM134 46h7v10h-7z"/></g><path d="M94 73V66a6 6 0 0112 0v7z" fill="#ff8a1e"/>${pumpkin(24,76,1)}${pumpkin(48,81,.6)}${pumpkin(176,77,.85)}</svg>`;
+const GHOST='<svg class="ghost" viewBox="0 0 40 48"><path d="M4 46V20a16 16 0 0132 0v26l-6-5-5 6-5-6-5 6-5-6z" fill="#fff" opacity=".9"/><ellipse cx="14" cy="19" rx="3" ry="5" fill="#1a0826"/><ellipse cx="26" cy="19" rx="3" ry="5" fill="#1a0826"/><ellipse cx="20" cy="31" rx="4" ry="5" fill="#1a0826"/></svg>';
+const nightmare=h=>h.replace(/<\/div>$/,()=>HOUSE+GHOST+'</div>');
+const fogOf=()=>'';
 function face(c,extra='',click='',cls=''){
+ c=skinned(c,cls);
  let h=`<div class="head"><b>${esc(c.n)}</b>${c.k=='a'?`<b>${c.hp} HP</b>${orb(c.type)}${two(c)?orb(c.sec):''}`:''}</div><small>${c.k=='a'?(c.ult?'ULTIMATE':c.tag?'TAG TEAM':c.apex?'APEX':c.solo?'No evolution':'Level '+c.stage)+(c.from?', evolves from '+esc(c.from):''):c.k=='s'?KIND[c.sk]:'Energy'}</small>${art(c)}`;
  if(c.k=='a')h+=(c.ab?`<div class="abil"><b>${esc(c.ab.n)}</b> ${esc(c.ab.text)}</div>`:'')+c.atk.map(a=>`<div class="atk"><span>${a[4]=='buff'?orb(c.type)+orb(c.sec):Array.from({length:cost(a[1])},(_,i)=>orb(i?'':c.type)).join('')}</span><span>${esc(a[0])}${a[3]?'<br><small>ULTIMATE: once per game</small>':''}</span><b>${a[1]}</b></div>${a[2]?'<small>'+(a[4]=='mega'?'Choose one: ':'')+a[2].map(say1).join(a[4]=='mega'?' OR ':', then ')+'</small>':''}`).join('')+`<div class="foot">Retreat ${orb('').repeat(c.rc)}</div>`;
  else if(c.k=='s')h+=`<div class="abil">${desc(c)}</div>`;
  if(c.k=='a')h=h.replace(/<div class="foot">/,`<div class="foot">Weak: ${typesOf(c).map(t=>WEAK[t]).map(orb).join('')} +30 · Resist: ${typesOf(c).map(t=>orb(RES[t])).join('')} −10</div>${c.up&&c.up!='dual'?`<div class="abil"><b>${UP[c.up]}${c.up=='dual'?' '+T[c.sec][1]+' '+c.sec:''}</b> ${UPRULE[c.up]}</div>`:''}<div class="foot">`);
  if(isFull(c))h=h.replace(art(c),'<div class="gap"></div>');
  h=h.replace('<small>',`<small>${RARI[rarity(c)]} ${c.special?SPEC[c.special]+' · ':''}`);
- return `<div class="card ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" ${click?`onclick="${click}"`:''}>${h}${extra}</div>`;
+ if(c.special=='nightmare')h+=HOUSE+GHOST;
+ return `<div class="card ${fogOf(c)} ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" ${click?`onclick="${click}"`:''}>${h}${extra}</div>`;
 }
 function mini(c,click,cls='',u){
+ c=skinned(c,cls);
  const max=u&&maxHp(u),hp=u?max-u.dmg:c.hp;
- return `<div class="mini ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" onclick="${click}"><div class="head"><b>${esc(c.n)}</b>${two(c)?T[c.sec][1]:''}${c.k=='a'?`<b>${hp}</b>`:''}</div>${art(c)}${u?`<div class="hp"><i style="width:${hp/max*100}%;background:${hp>max/2?'#2fe07a':hp>max/4?'#ffc531':'#ff4d4d'}"></i></div><div>${u.en.map(t=>ePics[t]?`<img class="orb" src="${ePics[t]}" alt="${t}">`:orb(t)).join('')}</div>${u.tool?`<div class="tag">🎽 ${esc(u.tool.n)}</div>`:''}${u.st?`<div class="status">${STAT[u.st]}</div>`:''}`:`<div class="tag">${c.k=='a'?c.ult?'ULTIMATE':c.tag?'TAG TEAM':c.apex?'APEX':c.solo?'No evolution':'Level '+c.stage:c.k=='s'?KIND[c.sk]:'Energy'}</div>`}<u onclick="event.stopPropagation();zoom('${c.id}')">i</u></div>`;
+ let m=`<div class="mini ${fogOf(c)} ${upClass(c)} ${specClass(c)} ${cls}" style="--c:${colour(c)}${upStyle(c)}${fullStyle(c)}" onclick="${click}"><div class="head"><b>${esc(c.n)}</b>${two(c)?T[c.sec][1]:''}${c.k=='a'?`<b>${hp}</b>`:''}</div>${art(c)}${u?`<div class="hp"><i style="width:${hp/max*100}%;background:${hp>max/2?'#2fe07a':hp>max/4?'#ffc531':'#ff4d4d'}"></i></div><div>${u.en.map(t=>ePics[t]?`<img class="orb" src="${ePics[t]}" alt="${t}">`:orb(t)).join('')}</div>${u.tool?`<div class="tag">🎽 ${esc(u.tool.n)}</div>`:''}${u.st?`<div class="status">${STAT[u.st]}</div>`:''}`:`<div class="tag">${c.k=='a'?c.ult?'ULTIMATE':c.tag?'TAG TEAM':c.apex?'APEX':c.solo?'No evolution':'Level '+c.stage:c.k=='s'?KIND[c.sk]:'Energy'}</div>`}<u onclick="event.stopPropagation();zoom('${c.id}')">i</u></div>`;
+ return c.special=='nightmare'?nightmare(m):m;
 }
+let skins=null;const SKEY=()=>'gaingames_data_'+ME.id+'_cardos_cardosS';
+function getSkins(){if(!skins){try{skins=JSON.parse(localStorage.getItem(SKEY()))||{}}catch(e){skins={}}}return skins}
+function skinned(c,cls){if(!ME||c.special||cls.includes('noskin'))return c;const v=getSkins()[c.id];return v?{...c,special:v.special,pic:v.pic||c.pic,parts:v.parts}:c}
+function variantsOf(id){const list=custom.filter(v=>v.base==id);for(const e of Object.values(readBox('cardosB',{})))if(e.c&&e.c.base==id&&!list.some(v=>v.id==e.c.id))list.push(e.c);return list}
+function showVariants(id){const c=find(id),list=variantsOf(id),on=getSkins()[id]?.id;let d=$('vars');if(!d){d=document.createElement('div');d.id='vars';document.body.appendChild(d)}
+ d.innerHTML=`<h2>Variants of ${esc(c.n)}</h2><p>Tap one to equip it. Looks only.</p><div class="row">${[c,...list].map(v=>`<div>${face(v,'',`equip('${id}','${v.special?v.id:''}')`,'noskin')}<b>${(v.special?v.id==on:!on)?'✅ Equipped':SPEC[v.special]||'Normal'}</b></div>`).join('')}</div><button onclick="$('vars').remove()">Close</button>`}
+function equip(id,vid){const v=vid&&variantsOf(id).find(x=>x.id==vid),all=getSkins();if(v)all[id]={id:v.id,special:v.special,pic:v.pic,parts:v.parts};else delete all[id];
+ try{localStorage.setItem(SKEY(),JSON.stringify(all))}catch(e){alert('Browser storage is full.')}$('vars').remove();render()}
 function zoom(id){$('zoom').innerHTML=face(find(id));$('zoom').style.display='flex'}
 const pile=(n,label)=>`<div class="pile"><div class="back">${n}</div>${label}</div>`;
 const backs=n=>`<div class="fan">${'<div class="back sm"></div>'.repeat(n)}</div>`;
@@ -505,7 +538,7 @@ function render(){
  if(view=='make'){$('app').innerHTML=h+maker();return pad()}
  const d=decks[who];
  h+=`<h2>${who=='me'?'Your':"Opponent's"} deck: ${count(d)}/60</h2><button onclick="who=who=='me'?'cpu':'me';render()">${who=='me'?"Edit opponent's deck (optional)":'Back to your deck'}</button><button onclick="auto()">🎲 Auto-build new deck</button><button onclick="decks[who]={};save();render()">Clear</button><button class="on" onclick="start()">Start match</button><p>Max 4 copies per name (energy unlimited). The opponent copies your deck if theirs is empty.</p>${custom.length?'':'<p><strong>You have no cards yet. Open Make a card to create your first one.</strong></p>'}<div class="row">`;
- h+=all().filter(c=>!c.special).map(c=>face(c,`<br><button onclick="add('${c.id}',-1)">−</button> <strong>${d[c.id]||0}</strong> <button onclick="add('${c.id}',1)">+</button>${custom.includes(c)?`<br><button onclick="editCard('${c.id}')">Edit</button><button onclick="copyCard('${c.id}')">Copy</button><button onclick="del('${c.id}')">Delete</button>`:''}`)).join('');
+ h+=all().filter(c=>!c.special).map(c=>face(c,`${variantsOf(c.id).length?`<br><button class="go" onclick="showVariants('${c.id}')">🎨 Variants (${variantsOf(c.id).length})</button>`:''}<br><button onclick="add('${c.id}',-1)">−</button> <strong>${d[c.id]||0}</strong> <button onclick="add('${c.id}',1)">+</button>${custom.includes(c)?`<br><button onclick="editCard('${c.id}')">Edit</button><button onclick="copyCard('${c.id}')">Copy</button><button onclick="del('${c.id}')">Delete</button>`:''}`)).join('');
  $('app').innerHTML=h+'</div>';
 }
 const copies=(d,n)=>Object.keys(d).reduce((s,id)=>s+(find(id)?.n===n?d[id]:0),0);
@@ -791,7 +824,7 @@ const hasRadiant=d=>Object.keys(d).some(i=>find(i)?.up=='radiant');
 function upPick(){const u=isUlt()||isTag()?'':$('fu').value;$('upRow').hidden=isUlt()||isTag();$('t2Row').hidden=!isTag();$('f2').hidden=u!='dual';$('upr').textContent=UPRULE[u]}
 /* rarity, editing and special designs */
 const RAR=['Common','Uncommon','Rare','Epic'],RARI=['●','◆','★','💎'];
-const SPEC={full:'Alt art',gold:'Golden',inverted:'Inverted',sliced:'Sliced',rainbow:'Rainbow',hyper:'Hyper Rare',mega:'Mega Hyper Rare',ace:'ACE SPEC'};
+const SPEC={full:'Alt art',gold:'Golden',inverted:'Inverted',sliced:'Sliced',rainbow:'Rainbow',hyper:'Hyper Rare',mega:'Mega Hyper Rare',ace:'ACE SPEC',nightmare:'Nightmare'};
 const rarity=c=>c.apex||c.ult||c.tag?3:c.rar||0;
 const specClass=c=>c.special=='sliced'?'sp-full sp-sliced':c.special?'sp-'+c.special:'';
 const isFull=c=>c.special=='full'||c.special=='sliced'&&c.pic;
@@ -823,7 +856,7 @@ function store(c){
  if(!editId){custom.push(c);return}
  const i=custom.findIndex(o=>o.id==editId),old=custom[i];c.id=editId;custom[i]=c;
  if(old.n!==c.n)custom.forEach(o=>{if(o.from===old.n)o.from=c.n});
- custom=custom.filter(v=>v.base!=c.id||!(v.special=='full'&&c.apex||v.special=='inverted'&&!c.apex&&!c.tag||v.special=='sliced'&&!c.tag||v.special=='mega'&&!c.apex));
+ custom=custom.filter(v=>v.base!=c.id||!(v.special=='full'&&c.apex||v.special=='inverted'&&!c.apex&&!c.tag||v.special=='sliced'&&!c.tag||v.special=='mega'&&!c.apex||v.special=='nightmare'&&!c.ult));
  custom=custom.map(v=>v.base==c.id?copyOf(c,{id:v.id,special:v.special,pic:v.pic==old.pic?'':v.pic,parts:v.parts}):v);
  editId=null;
 }
@@ -842,7 +875,7 @@ function altUpload(el){
  i.src=URL.createObjectURL(f);
 }
 function showAlt(){
- const c=alt.base,kinds=Object.entries(SPEC).filter(([k])=>k=='gold'||k=='rainbow'||(k=='hyper'?c.k=='a':k=='mega'?c.apex:k=='ace'?c.k!='a':k=='full'?!c.apex:k=='sliced'?c.tag:c.apex||c.tag));
+ const c=alt.base,kinds=Object.entries(SPEC).filter(([k])=>k=='gold'||k=='rainbow'||(k=='nightmare'?c.ult:k=='hyper'?c.k=='a':k=='mega'?c.apex:k=='ace'?c.k!='a':k=='full'?!c.apex:k=='sliced'?c.tag:c.apex||c.tag));
  $('alt').style.display='flex';
  $('alt').innerHTML=`<h2>Special design of ${esc(c.n)}</h2><p>Looks only: it plays exactly like the original.</p><div>${kinds.map(([k,l])=>`<button class="${alt.special==k?'on':''}" onclick="altKind('${k}')">${l}</button>`).join('')}</div>
  ${alt.special=='sliced'?sliceControls():''}<p ${alt.special=='sliced'?'hidden':''}>${alt.special=='full'?'Upload a full-body picture. It covers the whole card.':'Upload a new picture, or keep the original.'} <input type="file" accept="image/*" onchange="altUpload(this)">${alt.pic&&alt.special!='full'?`<button onclick="alt.pic='';showAlt()">Use original picture</button>`:''}</p>${face(copyOf(c,{id:'preview',special:alt.special,pic:alt.pic}))}<div><button class="go" onclick="saveAlt()">Save design</button><button onclick="closeAlt()">Cancel</button></div>`;
@@ -860,18 +893,20 @@ function tagSetup(){
  $('d0').innerHTML='<option value="0">0</option>';$('d1').innerHTML=Array.from({length:16},(_,i)=>`<option>${50+i*10}</option>`).join('');
  $('a0').placeholder='Buff attack name (no damage)';$('a1').placeholder='Mega attack name';$('fa').value=$('an').value=$('ex').textContent=''}
 /* fixed odds per slot; a rarity the set lacks passes its share down, never up to rarer cards */
-const ODDS=[[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[20,55,22,3,0,0,0],[0,0,58,14,7,5,2,1,5,1,7]];
+const ODDS=[[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[75,25,0,0,0,0,0],[20,55,22,3,0,0,0],[0,0,53,14,7,5,2,1,5,1,7,5]];
 function shares(cards,slot){
- const has=t=>cards.some(c=>tier(c)==t),out=Array(11).fill(0);
- ODDS[slot].forEach((w,t)=>{if(!w)return;let u=t>3&&!has(t)?2:t;while(u>=0&&!has(u))u--;if(u<0){u=t;while(u<10&&!has(u))u++}out[u]+=w});
+ const has=t=>cards.some(c=>tier(c)==t),out=Array(12).fill(0);
+ ODDS[slot].forEach((w,t)=>{if(!w)return;let u=t>3&&!has(t)?2:t;while(u>=0&&!has(u))u--;if(u<0){u=t;while(u<11&&!has(u))u++}out[u]+=w});
  return out;
 }
 const slotCards=(cards,i)=>i<PACKSIZE-1?cards.filter(c=>!c.apex):cards;
 function rollPack(cards){
- const got=[];
+ const got=[];let bag=[];try{bag=JSON.parse(localStorage.getItem('cardosBag'))||[]}catch(e){}
  for(let i=0;i<PACKSIZE;i++){const pool=slotCards(cards,i),odds=shares(pool,i);let r=Math.random()*odds.reduce((a,b)=>a+b,0),t=0;
-  while(t<10&&r>=odds[t])r-=odds[t++];
-  const same=pool.filter(c=>tier(c)==t),fresh=same.filter(c=>!got.includes(c)),from=fresh.length?fresh:same;got.push(from[Math.random()*from.length|0])}
+  while(t<11&&r>=odds[t])r-=odds[t++];
+  const same=pool.filter(c=>tier(c)==t);let left=same.filter(c=>!bag.includes(c.id));if(!left.length){bag=bag.filter(x=>!same.some(c=>c.id==x));left=same}
+  const fresh=left.filter(c=>!got.includes(c)),from=fresh.length?fresh:left,pick=from[Math.random()*from.length|0];bag.push(pick.id);got.push(pick)}
+ try{localStorage.setItem('cardosBag',JSON.stringify(bag.slice(-2000)))}catch(e){}
  return got;
 }
 const oddsLine=p=>{const o=shares(inSet(p),PACKSIZE-1);return 'Last card: '+o.map((w,t)=>w?`${TIERS[t]} ${w}%`:'').filter(Boolean).join(', ')};
@@ -896,8 +931,8 @@ let lite=load('cardosL',false);
 function setLite(v){lite=v;try{localStorage.setItem('cardosL',JSON.stringify(v))}catch(e){}document.body.classList.toggle('lite',v);$('lag').textContent='⚡ Low lag: '+(v?'on':'off')}
 /* booster packs */
 let packs=load('cardosP',[]),PK=null,pull=null;
-const TIERS=[...RAR,'Alt art / Sliced','Golden','Inverted','Rainbow','Hyper Rare','Mega Hyper Rare','ACE SPEC'],PACKSIZE=5;
-const tier=c=>c.special?{full:4,sliced:4,gold:5,inverted:6,rainbow:7,hyper:8,mega:9,ace:10}[c.special]:rarity(c);
+const TIERS=[...RAR,'Alt art / Sliced','Golden','Inverted','Rainbow','Hyper Rare','Mega Hyper Rare','ACE SPEC','Nightmare'],PACKSIZE=5;
+const tier=c=>c.special?{full:4,sliced:4,gold:5,inverted:6,rainbow:7,hyper:8,mega:9,ace:10,nightmare:11}[c.special]:rarity(c);
 const savePacks=()=>{try{localStorage.setItem(K('cardosP'),JSON.stringify(packs))}catch(e){alert('Browser storage is full, so this set will be lost when you close the page.')}};
 const inSet=p=>p.cards.map(find).filter(Boolean);
 function wrap(p,look=find){const pics=p.covers.map(look).filter(Boolean);return `<div class="wrap"><div class="cover n${pics.length}">${pics.length?pics.map(art).join(''):'<div class="art">🎴</div>'}</div><b>${esc(p.name)}</b></div>`}
@@ -924,24 +959,14 @@ function closePull(){pull=null;$('pull').style.display='none'}
 function showPull(){
  const done=pull.shown>=PACKSIZE;
  $('pull').style.display='flex';
- $('pull').innerHTML=`<h2>${esc(pull.name)}</h2><div class="pulls">${pull.cards.map((c,i)=>i<pull.shown?`<div class="got t${tier(c)}">${face(c)}<b>${TIERS[tier(c)]}</b></div>`:`<div class="got"><div class="cardback ${i==pull.shown?'next':''}" ${i==pull.shown?'onclick="flipCard()"':''}>?</div></div>`).join('')}</div><p>${done?'':'Tap the glowing card to flip it.'}</p><div>${done?(pull.gift?readBox('inbox',[]).some(g=>g.id==pull.gift)?`<button class="go" onclick="openGift('${pull.gift}')">Open another</button>`:'':`<button class="go" onclick="openPack('${pull.id}')">Open another</button>`):`<button onclick="pull.shown=PACKSIZE;showPull()">Reveal all</button>`}<button onclick="closePull()">Close</button></div>`;
+ $('pull').innerHTML=`<h2>${esc(pull.name)}</h2><div class="pulls">${pull.cards.map((c,i)=>i<pull.shown?`<div class="got t${tier(c)}">${face(c,'','','noskin')}<b>${TIERS[tier(c)]}</b></div>`:`<div class="got"><div class="cardback ${i==pull.shown?'next':''}" ${i==pull.shown?'onclick="flipCard()"':''}>?</div></div>`).join('')}</div><p>${done?'':'Tap the glowing card to flip it.'}</p><div>${done?(pull.gift?readBox('inbox',[]).some(g=>g.id==pull.gift)?`<button class="go" onclick="openGift('${pull.gift}')">Open another</button>`:'':`<button class="go" onclick="openPack('${pull.id}')">Open another</button>`):`<button onclick="pull.shown=PACKSIZE;showPull()">Reveal all</button>`}<button onclick="closePull()">Close</button></div>`;
 }
 for(const d of[decks.me,decks.cpu])for(const id in d){const v=find(id);if(v?.special){d[v.base]=Math.min(4,(d[v.base]||0)+d[id]);delete d[id]}}
-async function saveAccountCode(){const f=gaingames.exportAccount();if(!f)return;for(const k in f.data)try{f.data[k]=JSON.stringify(JSON.parse(f.data[k],(n,v)=>typeof v=='string'&&v.startsWith('data:')?'':v))}catch(e){}
- const t=JSON.stringify(f);let code;
- if(window.CompressionStream){const u=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));code='Z'+btoa(b)}
- else code=t;
- const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;flex-direction:column;gap:8px;padding:20px;color:#fff';
- d.innerHTML='<b>Copy this code, then paste it on your other device</b><textarea readonly style="flex:1"></textarea><button>📋 Copy code</button><button>Close</button>';
- const a=d.querySelector('textarea'),[c,x]=d.querySelectorAll('button');a.value=code;x.onclick=()=>d.remove();
- c.onclick=async()=>{try{await navigator.clipboard.writeText(code);c.textContent='Copied!'}catch(e){a.select();c.textContent=document.execCommand('copy')?'Copied!':'Hold the text and copy it'}};document.body.appendChild(d)}
-async function loadAccountCode(){try{let t=$('gc').value.replace(/\s/g,'');if(t[0]==='Z'){const u=Uint8Array.from(atob(t.slice(1)),c=>c.charCodeAt(0));t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}else t=$('gc').value;
- if(gaingames.importAccount(JSON.parse(t))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();location.reload()}}catch(e){alert(e.message&&/account|name/i.test(e.message)?e.message:'That code did not work. Make sure you copied all of it.')}}
-const loadBtn=()=>'<p><button onclick="$(\'gf\').click()">📤 Upload account file</button></p><p>📲 Got a code from another device?<br><textarea id="gc" rows="3" placeholder="Paste it here"></textarea><br><button onclick="loadAccountCode()">Load account</button></p>';
+const loadBtn=()=>'<p><button onclick="$(\'gf\').click()">📤 Upload account file</button></p>';
 function saveAccountFile(){const f=gaingames.exportAccount();if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download='cardos-'+f.user.username+'.json';document.body.appendChild(a);a.click();a.remove()}
 function loadAccountFile(input){const r=new FileReader();r.onload=()=>{try{if(gaingames.importAccount(JSON.parse(r.result))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();location.reload()}}catch(e){alert(e.name==='QuotaExceededError'?'Not enough browser storage on this device':'Could not load: '+e.message)}input.value=''};if(input.files[0])r.readAsText(input.files[0])}
 /* signing in */
-const gate=()=>`<h1>Cardos</h1><div class="panel" style="max-width:360px"><h2>Sign in</h2><input id="gu" placeholder="Username (3-24 letters)" autocomplete="username"><br><input id="gp" type="password" placeholder="Password (6+ characters)"><br><button class="go" onclick="signIn('login')">Sign in</button><button onclick="signIn('register')">Create account</button><p id="ge"></p>${accountList()}${loadBtn()}<small>${localStorage.getItem('cardos_claimed')?'Each account has its own cards, decks and packs.':'Your current cards, decks and packs will move to the first account you sign in to.'} To move an account, get its code on the old device and paste it here.</small></div>`;
+const gate=()=>`<h1>Cardos</h1><div class="panel" style="max-width:360px"><h2>Sign in</h2><input id="gu" placeholder="Username (3-24 letters)" autocomplete="username"><br><input id="gp" type="password" placeholder="Password (6+ characters)"><br><button class="go" onclick="signIn('login')">Sign in</button><button onclick="signIn('register')">Create account</button><p id="ge"></p>${accountList()}${loadBtn()}<small>${localStorage.getItem('cardos_claimed')?'Each account has its own cards, decks and packs.':'Your current cards, decks and packs will move to the first account you sign in to.'} To move an account, download its file on the old device and upload it here.</small></div>`;
 const accountList=()=>{const all=gaingames.listUsers();return all.length?`<h3>Accounts on this device</h3>${all.map(u=>`<button data-u="${esc(u.username)}" onclick="$('gu').value=this.dataset.u;$('gp').focus()">👤 ${esc(u.username)}</button>`).join('')}<br>`:''};
 async function signIn(how){try{await gaingames[how]($('gu').value,$('gp').value);location.reload()}catch(e){$('ge').textContent=e.message}}
 function logOut(){gaingames.signOut();location.reload()}
@@ -1180,7 +1205,7 @@ function retreat(){const s=G.me;if(G.retreated||s.act.st=='sleep'||s.act.st=='pa
 custom.forEach(c=>{if(!c.pic?.startsWith('data:image/gif'))return;const i=new Image();i.onload=()=>{const v=document.createElement('canvas');v.width=240;v.height=140;const k=Math.max(240/i.width,140/i.height),x=v.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,140);x.drawImage(i,(240-i.width*k)/2,(140-i.height*k)/2,i.width*k,i.height*k);c.pic=v.toDataURL('image/jpeg',.7);save()};i.src=c.pic});
 setLite(lite);
 render();
-</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><button id="xacc" style="position:fixed;left:8px;bottom:8px;z-index:50;display:none" onclick="saveAccountCode()">🔑 Get account code</button><script>if(gaingames.getCurrentUser())document.getElementById("xacc").style.display=document.getElementById("xfile").style.display="block"
+</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><script>if(gaingames.getCurrentUser())document.getElementById("xfile").style.display="block"
 /* open ?gift=CODE links (after sign in) */
 {const c=new URLSearchParams(location.search).get('gift');if(c&&ME){history.replaceState(null,'',location.pathname);getOnlineGift(c)}}
 </script></body></html>
