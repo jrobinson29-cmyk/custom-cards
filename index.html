@@ -916,7 +916,7 @@ function shares(cards,slot){
 const slotCards=(cards,i)=>i<PACKSIZE-1?cards.filter(c=>!c.apex):cards;
 /* finishes are added at pull time: Prism Star 4% (upgraded cards), Holo 30% (epics), Reverse 40% (the rest) */
 const FINISH=['holo','reverse','prism'];
-function finish(c){if(c.special)return c;const up=c.up||c.tag,ep=rarity(c)==3;const f=up&&Math.random()<.04?'prism':ep?(Math.random()<.3&&'holo'):Math.random()<.4&&'reverse';
+function rollFinish(c){if(c.special)return c;const up=c.up||c.tag,ep=rarity(c)==3;const f=up&&Math.random()<.04?'prism':ep?(Math.random()<.3&&'holo'):Math.random()<.4&&'reverse';
  return f?{...c,id:c.id+'~'+f,base:c.id,special:f}:c}
 let BAG=null; /* which cards already had their turn; kept here too in case browser storage is full */
 function rollPack(cards){
@@ -924,7 +924,7 @@ function rollPack(cards){
  for(let i=0;i<PACKSIZE;i++){const pool=slotCards(cards,i),odds=shares(pool,i);let r=Math.random()*odds.reduce((a,b)=>a+b,0),t=0;
   while(t<12&&r>=odds[t])r-=odds[t++];
   const same=pool.filter(c=>tier(c)==t);let left=same.filter(c=>!bag.includes(c.id));if(!left.length){bag=bag.filter(x=>!same.some(c=>c.id==x));left=same}
-  const fresh=left.filter(c=>!got.includes(c)),from=fresh.length?fresh:left,pick=from[Math.random()*from.length|0];bag.push(pick.id);got.push(finish(pick))}
+  const fresh=left.filter(c=>!got.includes(c)),from=fresh.length?fresh:left,pick=from[Math.random()*from.length|0];bag.push(pick.id);got.push(rollFinish(pick))}
  BAG=bag.slice(-2000);try{localStorage.setItem('cardosBag',JSON.stringify(BAG))}catch(e){localStorage.removeItem('cardosBag')}
  return got;
 }
