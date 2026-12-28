@@ -551,34 +551,12 @@ function render(){
  if(view=='packs'){$('app').innerHTML=h+packsView();return}
  if(view=='make'){$('app').innerHTML=h+maker();return pad()}
  const d=decks[who];
- h+=`<h2>${who=='me'?'Your':"Opponent's"} deck: ${count(d)}/60</h2><button onclick="who=who=='me'?'cpu':'me';render()">${who=='me'?"Edit opponent's deck (optional)":'Back to your deck'}</button><button onclick="auto()">🎲 Auto-build new deck</button><button onclick="decks[who]={};save();render()">Clear</button><button onclick="deleteCopies()">🗑️ Delete all copies</button><button class="on" onclick="start()">Start match</button><p>Max 4 copies per name (energy unlimited). The opponent copies your deck if theirs is empty.</p>${custom.length?'':'<p><strong>You have no cards yet. Open Make a card to create your first one.</strong></p>'}<div class="row">`;
+ h+=`<h2>${who=='me'?'Your':"Opponent's"} deck: ${count(d)}/60</h2><button onclick="who=who=='me'?'cpu':'me';render()">${who=='me'?"Edit opponent's deck (optional)":'Back to your deck'}</button><button onclick="auto()">🎲 Auto-build new deck</button><button onclick="decks[who]={};save();render()">Clear</button><button class="on" onclick="start()">Start match</button><p>Max 4 copies per name (energy unlimited). The opponent copies your deck if theirs is empty.</p>${custom.length?'':'<p><strong>You have no cards yet. Open Make a card to create your first one.</strong></p>'}<div class="row">`;
  h+=all().filter(c=>!c.special).map(c=>face(c,`${variantsOf(c.id).length?`<br><button class="go" onclick="showVariants('${c.id}')">🎨 Variants (${variantsOf(c.id).length})</button>`:''}<br><button onclick="add('${c.id}',-1)">−</button> <strong>${d[c.id]||0}</strong> <button onclick="add('${c.id}',1)">+</button>${custom.includes(c)?`<br><button onclick="editCard('${c.id}')">Edit</button><button onclick="copyCard('${c.id}')">Copy</button><button onclick="del('${c.id}')">Delete</button>`:''}`)).join('');
  $('app').innerHTML=h+'</div>';
 }
 const copies=(d,n)=>Object.keys(d).reduce((s,id)=>s+(find(id)?.n===n?d[id]:0),0);
 function add(id,v){if(who=='cpu')setAuto(false);const d=decks[who],c=find(id);if(v>0&&c.up=='radiant'&&hasRadiant(d))return alert('Only one Radiant card is allowed in a deck.');if(v>0&&(count(d)>=60||c.k!='e'&&copies(d,c.n)>=4))return;d[id]=Math.max(0,(d[id]||0)+v);if(!d[id])delete d[id];save();render()}
-/* a copy is "Name 2" next to "Name" (what the Copy button makes), or a design identical to another */
-function findCopies(){
- const out=new Map(),seen=new Map();
- for(const c of custom){
-  if(c.special){const key=JSON.stringify(c,(k,v)=>k=='id'||k=='p'?undefined:v);seen.has(key)?out.set(c,seen.get(key)):seen.set(key,c);continue}
-  const m=c.n.match(/^(.*) (\d+)$/),first=m&&+m[2]>1&&custom.find(o=>o!==c&&!o.special&&o.k==c.k&&o.n.slice(0,15)===m[1]);
-  if(first)out.set(c,first);
- }
- return out;
-}
-function deleteCopies(){
- const copies=findCopies();if(!copies.size)return alert('You have no copies to delete.');
- const list=[...copies.keys()].map(c=>c.n+(c.special?' ('+SPEC[c.special]+' design)':''));
- if(!confirm(`Delete ${list.length} cop${list.length>1?'ies':'y'}?\n\n${list.join('\n')}\n\nThey are also removed from decks and packs. Originals stay.`))return;
- const root=c=>{while(copies.has(c))c=copies.get(c);return c};
- for(const c of copies.keys())if(!c.special)custom.forEach(o=>{if(o.from===c.n)o.from=root(c).n});
- const ids=new Set([...copies.keys()].map(c=>c.id));custom.forEach(c=>{if(ids.has(c.base))ids.add(c.id)});
- custom=custom.filter(c=>!ids.has(c.id));
- for(const d of[decks.me,decks.cpu])for(const i of ids)delete d[i];
- for(const p of packs){p.cards=p.cards.filter(i=>!ids.has(i));p.covers=p.covers.filter(i=>!ids.has(i))}
- save();savePacks();render();
-}
 function del(id){const gone=custom.filter(c=>c.id==id||c.base==id).map(c=>c.id);custom=custom.filter(c=>!gone.includes(c.id));gone.forEach(i=>{delete decks.me[i];delete decks.cpu[i]});save();render()}
 const typesIn=d=>[...new Set(Object.keys(d).map(find).filter(c=>c?.k=='a').map(c=>c.type))];
 const bases=c=>custom.filter(o=>o.k=='a'&&o.n===c.from&&!o.solo&&o.stage==(c.ult?1:c.stage-1)&&o.type==c.type);
@@ -1077,10 +1055,18 @@ function openGift(gid){
 /* every card a received pack can give, rarest first */
 function peek(gid){const g=readBox('inbox',[]).find(x=>x.id==gid);if(!g)return;let d=$('vars');if(!d){d=document.createElement('div');d.id='vars';document.body.appendChild(d)}
  d.innerHTML=`<h2>Inside ${esc(g.name)}</h2><p>${g.cards.length} pullable cards. Epics can drop as Holo (30%), Rares and below as Reverse Holo (40%), upgraded cards as Prism Star (4%).</p><button onclick="$('vars').remove()">Close</button><div class="row">${[...g.cards].sort((a,b)=>tier(b)-tier(a)).map(c=>`<div>${face(c,'','','noskin')}<b>${TIERS[tier(c)]}</b></div>`).join('')}</div>`}
+/* keep one of each pulled card */
+function deletePulledCopies(){
+ const b=readBox('cardosB',{}),extra=Object.values(b).reduce((n,e)=>n+e.n-1,0);
+ if(!extra)return alert('You have no copies to delete.');
+ if(!confirm(`Delete ${extra} extra cop${extra>1?'ies':'y'} of cards you have pulled? You keep one of each.`))return;
+ for(const e of Object.values(b))e.n=1;
+ if(writeBox('cardosB',b))render();
+}
 function giftsHtml(){
  const box=readBox('inbox',[]),binder=Object.entries(readBox('cardosB',{}));
  return `<h2>Gifts for you</h2><div class="row">${box.map(g=>`<div>${wrap(g,id=>g.cards.find(c=>c.id==id))}<small style="display:block">From ${esc(g.from)}: ${g.left} left</small><button class="go" onclick="openGift('${g.id}')">Open one</button><br><button onclick="peek('${g.id}')">👀 What’s inside</button></div>`).join('')||'No gifts yet.'}</div><p>🎁 Got a gift code? <input id="oc" maxlength="8" style="width:110px;text-transform:uppercase"> <button class="go" onclick="getOnlineGift()">Get gift</button></p><p>📸 Gift lots of photos: <input type="file" accept="image/*" multiple onchange="photoPack(this)"></p><p>Open a gift file from a friend: <input type="file" accept=".json" onchange="loadGiftFile(this)"></p>
- <h3>Cards you’ve pulled from gifts</h3><div class="row">${binder.map(([id,e])=>{const c=e.c||find(id);return c?`<div>${mini(c,'',' ')}<br><small>×${e.n}${c.special?' '+SPEC[c.special]:''}</small></div>`:''}).join('')||'None yet.'}</div>`;
+ <h3>Cards you’ve pulled from gifts</h3><button onclick="deletePulledCopies()">🗑️ Delete all copies</button><div class="row">${binder.map(([id,e])=>{const c=e.c||find(id);return c?`<div>${mini(c,'',' ')}<br><small>×${e.n}${c.special?' '+SPEC[c.special]:''}</small></div>`:''}).join('')||'None yet.'}</div>`;
 }
 function sendHtml(p){
  const others=gaingames.listUsers().filter(u=>u.id!=ME.id);
