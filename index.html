@@ -137,7 +137,7 @@ body.lite .card:not([class*=sp-]){content-visibility:auto;contain-intrinsic-size
 .card.sp-prism .atk{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2L62 36 98 38 69 60 80 96 50 75 20 96 31 60 2 38 38 36z' fill='%23d5dbe3' stroke='white' stroke-width='3'/></svg>") center/contain no-repeat,#ffffff70!important;min-height:52px;color:#111;font-weight:800}
 .got.t12 .card{box-shadow:0 0 40px 12px #f0f!important}
 </style></head><body><div id="app"></div><button id="lag" onclick="setLite(!lite)"></button><div id="sim"></div><div id="alt"></div><div id="pull"></div><div id="coins" onclick="closeCoins()"><div id="coinbox"></div><button>Tap to continue</button></div><div id="zoom" onclick="this.style.display='none'"></div>
-<script>
+<script type="text/cardos">
 /* ===== PASTE YOUR FREE SUPABASE KEYS HERE (setup steps: supabase-setup.sql) ===== */
 const SUPABASE_URL='https://wubiconyjeowffhefcuv.supabase.co';   // like https://abcd1234.supabase.co
 const SUPABASE_KEY='sb_publishable_h-BM_RzwJik4ewYQl18rIA_d3WkLpc_'; // publishable (or anon) key. NEVER the secret key
@@ -297,7 +297,7 @@ const SUPABASE_KEY='sb_publishable_h-BM_RzwJik4ewYQl18rIA_d3WkLpc_'; // publisha
   function exportAccount() {
     var me = getCurrentUser(); if (!me) return null;
     var pre = DATA_PREFIX + me.id + '_', data = {};
-    Object.keys(localStorage).forEach(function (k) { if (k.indexOf(pre) === 0) data[k.slice(pre.length)] = localStorage.getItem(k); });
+    storeKeys().forEach(function (k) { if (k.indexOf(pre) === 0) data[k.slice(pre.length)] = localStorage.getItem(k); });
     return { app: 'cardos-account', user: getUsers().filter(function (u) { return u.id === me.id; })[0], data: data };
   }
   function importAccount(file) {
@@ -321,7 +321,7 @@ const SUPABASE_KEY='sb_publishable_h-BM_RzwJik4ewYQl18rIA_d3WkLpc_'; // publisha
       if (old) try { v = JSON.stringify(keep(JSON.parse(v), JSON.parse(localStorage.getItem(pre + k)))); } catch (e) {}
       localStorage.setItem(pre + k, v);
     });
-    if (old) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(pre) === 0 && !(k.slice(pre.length) in file.data)) localStorage.removeItem(k); });
+    if (old) storeKeys().forEach(function (k) { if (k.indexOf(pre) === 0 && !(k.slice(pre.length) in file.data)) localStorage.removeItem(k); });
     else { users.push({ id: id, username: name, salt: file.user.salt, passwordHash: file.user.passwordHash, createdAt: file.user.createdAt }); saveUsers(users); }
     localStorage.setItem('cardos_claimed', localStorage.getItem('cardos_claimed') || String(id));
     return true;
@@ -984,12 +984,12 @@ function showPull(){
 for(const d of[decks.me,decks.cpu])for(const id in d){const v=find(id);if(v?.special){d[v.base]=Math.min(4,(d[v.base]||0)+d[id]);delete d[id]}}
 const loadBtn=()=>'<p><button onclick="$(\'gf\').click()">📤 Upload account file</button></p>';
 function saveAccountFile(){const f=gaingames.exportAccount();if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(f)],{type:'application/json'}));a.download='cardos-'+f.user.username+'.json';document.body.appendChild(a);a.click();a.remove()}
-function loadAccountFile(input){const r=new FileReader();r.onload=()=>{try{if(gaingames.importAccount(JSON.parse(r.result))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();location.reload()}}catch(e){alert(e.name==='QuotaExceededError'?'Not enough browser storage on this device':'Could not load: '+e.message)}input.value=''};if(input.files[0])r.readAsText(input.files[0])}
+function loadAccountFile(input){const r=new FileReader();r.onload=()=>{try{if(gaingames.importAccount(JSON.parse(r.result))){alert('Account loaded! Sign in with the same password.');gaingames.signOut();flushThenReload()}}catch(e){alert(e.name==='QuotaExceededError'?'Not enough browser storage on this device':'Could not load: '+e.message)}input.value=''};if(input.files[0])r.readAsText(input.files[0])}
 /* signing in */
 const gate=()=>`<h1>Cardos</h1><div class="panel" style="max-width:360px"><h2>Sign in</h2><input id="gu" placeholder="Username (3-24 letters)" autocomplete="username"><br><input id="gp" type="password" placeholder="Password (6+ characters)"><br><button class="go" onclick="signIn('login')">Sign in</button><button onclick="signIn('register')">Create account</button><p id="ge"></p>${accountList()}${loadBtn()}<small>${localStorage.getItem('cardos_claimed')?'Each account has its own cards, decks and packs.':'Your current cards, decks and packs will move to the first account you sign in to.'} To move an account, download its file on the old device and upload it here.</small></div>`;
 const accountList=()=>{const all=gaingames.listUsers();return all.length?`<h3>Accounts on this device</h3>${all.map(u=>`<button data-u="${esc(u.username)}" onclick="$('gu').value=this.dataset.u;$('gp').focus()">👤 ${esc(u.username)}</button>`).join('')}<br>`:''};
-async function signIn(how){try{await gaingames[how]($('gu').value,$('gp').value);location.reload()}catch(e){$('ge').textContent=e.message}}
-function logOut(){gaingames.signOut();location.reload()}
+async function signIn(how){try{await gaingames[how]($('gu').value,$('gp').value);flushThenReload()}catch(e){$('ge').textContent=e.message}}
+function logOut(){gaingames.signOut();flushThenReload()}
 /* gifting packs */
 const readBox=(k,d,uid=ME.id)=>{try{return JSON.parse(localStorage.getItem(keyFor(uid,k)))||d}catch(e){return d}};
 const writeBox=(k,v,uid=ME.id)=>{try{localStorage.setItem(keyFor(uid,k),JSON.stringify(v));return true}catch(e){alert('Browser storage is full. Delete some cards or unopened gifts.');return false}};
@@ -1236,7 +1236,35 @@ function retreat(){const s=G.me;if(G.retreated||s.act.st=='sleep'||s.act.st=='pa
 custom.forEach(c=>{if(!c.pic?.startsWith('data:image/gif'))return;const i=new Image();i.onload=()=>{const v=document.createElement('canvas');v.width=240;v.height=140;const k=Math.max(240/i.width,140/i.height),x=v.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,140);x.drawImage(i,(240-i.width*k)/2,(140-i.height*k)/2,i.width*k,i.height*k);c.pic=v.toDataURL('image/jpeg',.7);save()};i.src=c.pic});
 setLite(lite);
 render();
-</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><script>if(gaingames.getCurrentUser())document.getElementById("xfile").style.display="block"
+</script><input type="file" id="gf" accept=".json,application/json" style="display:none" onchange="loadAccountFile(this)"><button id="xfile" style="position:fixed;left:8px;bottom:52px;z-index:50;display:none" onclick="saveAccountFile()">📥 Download account file</button><script type="text/cardos">if(gaingames.getCurrentUser())document.getElementById("xfile").style.display="block"
 /* open ?gift=CODE links (after sign in) */
 {const c=new URLSearchParams(location.search).get('gift');if(c&&ME){history.replaceState(null,'',location.pathname);getOnlineGift(c)}}
-</script></body></html>
+</script><script>
+/* Big storage: Cardos saves live in the browser's database (IndexedDB), which holds far more than localStorage.
+   They are loaded into memory first, then the game starts and uses localStorage calls as before. */
+(async()=>{
+ const mine=k=>/^cardos|^gaingames_data_\d+_cardos_/.test(k),MEM=new Map(),P=Storage.prototype,get=P.getItem,set=P.setItem,del=P.removeItem;
+ let db=null,last=Promise.resolve(),warned=false;
+ const done=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ const write=(k,v)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');v===null?s.delete(k):s.put(v,k);
+  last=done(t).catch(()=>{if(!warned){warned=true;alert('Cardos could not save. This device may be out of space. Download your account file now.')}})};
+ window.storeKeys=()=>[...new Set([...Object.keys(localStorage),...MEM.keys()])];
+ window.flushThenReload=()=>last.finally(()=>location.reload());
+ try{
+  const open=indexedDB.open('cardos',1);open.onupgradeneeded=()=>open.result.createObjectStore('kv');db=await req(open);
+  const s=db.transaction('kv').objectStore('kv'),[keys,vals]=await Promise.all([req(s.getAllKeys()),req(s.getAll())]);
+  keys.forEach((k,i)=>MEM.set(k,vals[i]));
+  /* move old saves across; the old copy is only removed once the new one is safely written */
+  const old=Object.keys(localStorage).filter(k=>mine(k)&&!MEM.has(k));
+  if(old.length){const t=db.transaction('kv','readwrite');old.forEach(k=>t.objectStore('kv').put(get.call(localStorage,k),k));await done(t);
+   old.forEach(k=>{MEM.set(k,get.call(localStorage,k));del.call(localStorage,k)})}
+  P.getItem=function(k){return this===localStorage&&mine(k)?(MEM.has(k)?MEM.get(k):null):get.call(this,k)};
+  P.setItem=function(k,v){if(this!==localStorage||!mine(k))return set.call(this,k,v);MEM.set(k,String(v));write(k,String(v))};
+  P.removeItem=function(k){if(this===localStorage&&mine(k)){MEM.delete(k);write(k,null)}del.call(this,k)};
+  navigator.storage?.persist?.().catch(()=>{});
+ }catch(e){console.warn('Big storage is not available, using normal browser storage',e)}
+ for(const code of document.querySelectorAll('script[type="text/cardos"]')){const el=document.createElement('script');el.textContent=code.textContent;document.body.appendChild(el)}
+})();
+</script>
+</body></html>
